@@ -1,0 +1,9 @@
+<resources>
+
+    <style name="NightAdjusted.Theme.S" parent="@android:style/Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.S" parent="@style/NightAdjusted.Theme.S">
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+
+</resources>

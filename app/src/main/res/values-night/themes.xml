@@ -1,0 +1,5 @@
+<resources>
+
+    <style name="NightAdjusted.Theme.S" parent="@android:style/Theme.Material.NoActionBar" />
+
+</resources>

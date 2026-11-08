@@ -1,0 +1,13 @@
+plugins {
+    alias(libs.plugins.scene.android.library)
+}
+
+android {
+    namespace = "com.amahmouddm.scene.core.screenshottesting"
+}
+
+dependencies {
+    implementation(libs.roborazzi)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui.test)
+}
