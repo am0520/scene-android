@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.ui.SApp
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -15,9 +14,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            AppTheme {
                 SApp()
-            }
         }
     }
 }

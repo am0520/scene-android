@@ -8,20 +8,25 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
+import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 
 @Composable
 internal fun SApp(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.background,
-        modifier = modifier
-            .fillMaxSize()
-    ) {
-        Text(
-            "scene",
-            fontSize = 40.sp,
-            modifier = Modifier.fillMaxSize().wrapContentSize()
-        )
+    AppTheme {
+        Surface(
+            color = MaterialTheme.colorScheme.background,
+            modifier = modifier
+                .fillMaxSize()
+        ) {
+            Text(
+                "scene",
+                fontSize = 40.sp,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .wrapContentSize()
+            )
+        }
     }
 }
