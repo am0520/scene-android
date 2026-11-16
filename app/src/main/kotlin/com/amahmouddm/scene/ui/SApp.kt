@@ -7,8 +7,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
+import kotlinx.serialization.Serializable
 
 @Composable
 internal fun SApp(
@@ -20,13 +27,47 @@ internal fun SApp(
             modifier = modifier
                 .fillMaxSize()
         ) {
-            Text(
-                "scene",
-                fontSize = 40.sp,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .wrapContentSize()
+            val backStack = rememberNavBackStack(PlaceholderNavKey)
+
+            NavDisplay(
+                backStack = backStack,
+                onBack = { backStack.removeLastOrNull() },
+                entryProvider = entryProvider {
+                    entry<PlaceholderNavKey> {
+                        PlaceholderScreen()
+                    }
+                }
             )
         }
+    }
+}
+
+@Serializable
+private data object PlaceholderNavKey : NavKey
+
+@Composable
+private fun PlaceholderScreen(modifier: Modifier = Modifier) {
+    Text(
+        "scene",
+        fontSize = 40.sp,
+        modifier = modifier
+            .fillMaxSize()
+            .wrapContentSize()
+    )
+}
+
+@Preview(uiMode = AndroidUiModes.UI_MODE_NIGHT_YES)
+@Composable
+private fun SAppPreview() {
+    AppTheme {
+        SApp()
+    }
+}
+
+@Preview(uiMode = AndroidUiModes.UI_MODE_NIGHT_YES)
+@Composable
+private fun PlaceholderScreenPreview() {
+    AppTheme {
+        PlaceholderScreen()
     }
 }
