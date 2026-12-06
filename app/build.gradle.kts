@@ -29,7 +29,17 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(projects.core.designsystem)
-    implementation(libs.androidx.navigation3.runtime)
+    implementation(projects.core.navigation)
     implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.compose.material3.adaptiveNavigationSuite)
+
+    // features api . placeholders
+
+    api(libs.androidx.navigation3.runtime)
+
     implementation(libs.kotlinx.serialization.core)
+
+    // features impl . placeholders
+
+    //implementation(projects.core.navigation)
 }

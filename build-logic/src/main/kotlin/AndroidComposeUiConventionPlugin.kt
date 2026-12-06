@@ -1,25 +1,15 @@
 import com.amahmouddm.scene.libs
-import com.android.build.api.dsl.CommonExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
-import org.gradle.kotlin.dsl.getByType
 
-internal abstract class AndroidComposeConventionPlugin : Plugin<Project> {
+internal abstract class AndroidComposeUiConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
-            pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
-
-            val commonExtension = extensions.getByType<CommonExtension>()
-
-            commonExtension.apply {
-                buildFeatures.apply {
-                    compose = true
-                }
-            }
+            pluginManager.apply("scene.android.compose.runtime")
 
             dependencies {
-                "implementation"(platform(libs.findLibrary("androidx-compose-bom").get()))
+                "implementation"(libs.findLibrary("androidx-compose-ui").get())
                 "implementation"(libs.findLibrary("androidx-compose-ui-tooling-preview").get())
 
                 "debugImplementation"(libs.findLibrary("androidx-compose-ui-tooling").get())

@@ -49,9 +49,13 @@ gradlePlugin {
             id = libs.plugins.scene.kotlin.jvm.get().pluginId
             implementationClass = "KotlinJvmConventionPlugin"
         }
-        register("androidCompose") {
-            id = libs.plugins.scene.android.compose.get().pluginId
-            implementationClass = "AndroidComposeConventionPlugin"
+        register("androidComposeRuntime") {
+            id = libs.plugins.scene.android.compose.runtime.get().pluginId
+            implementationClass = "AndroidComposeRuntimeConventionPlugin"
+        }
+        register("androidComposeUi") {
+            id = libs.plugins.scene.android.compose.ui.get().pluginId
+            implementationClass = "AndroidComposeUiConventionPlugin"
         }
         register("androidFeature") {
             id = libs.plugins.scene.android.feature.get().pluginId

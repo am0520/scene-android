@@ -1,4 +1,4 @@
-import com.amahmouddm.scene.configureAndroidFeature
+import com.amahmouddm.scene.configureAndroidUi
 import com.amahmouddm.scene.configureKotlinAndroid
 import com.android.build.api.dsl.ApplicationExtension
 import org.gradle.api.Plugin
@@ -13,7 +13,7 @@ internal abstract class AndroidApplicationConventionPlugin : Plugin<Project> {
             extensions.configure<ApplicationExtension> {
                 defaultConfig.targetSdk = 37
                 configureKotlinAndroid(this)
-                configureAndroidFeature(this)
+                configureAndroidUi(this)
             }
         }
     }

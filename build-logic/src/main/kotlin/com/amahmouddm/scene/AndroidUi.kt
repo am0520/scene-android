@@ -8,10 +8,10 @@ import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.invoke
 
-internal fun Project.configureAndroidFeature(
+internal fun Project.configureAndroidUi(
     commonExtension: CommonExtension,
 ) {
-    pluginManager.apply("scene.android.compose")
+    pluginManager.apply("scene.android.compose.ui")
     pluginManager.apply("scene.hilt")
     pluginManager.apply("io.github.takahirom.roborazzi")
 
@@ -53,6 +53,8 @@ internal fun Project.configureAndroidFeature(
     }
 
     dependencies {
+        "implementation"(libs.findLibrary("androidx.compose.material3").get())
+
         "testImplementation"(libs.findLibrary("robolectric").get())
         "testImplementation"(libs.findLibrary("androidx.espresso").get())
         "testImplementation"(project(":core:screenshot-testing"))

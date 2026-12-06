@@ -1,4 +1,4 @@
-import com.amahmouddm.scene.configureAndroidFeature
+import com.amahmouddm.scene.configureAndroidUi
 import com.amahmouddm.scene.libs
 import com.android.build.api.dsl.LibraryExtension
 import org.gradle.api.Plugin
@@ -12,7 +12,7 @@ internal abstract class AndroidFeatureConventionPlugin : Plugin<Project> {
             pluginManager.apply("scene.android.library")
 
             extensions.configure<LibraryExtension> {
-                configureAndroidFeature(this)
+                configureAndroidUi(this)
             }
 
             dependencies {
