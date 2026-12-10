@@ -11,6 +11,8 @@ class NavigationState(
     val backStacks: Map<NavKey, NavBackStack<NavKey>>
 ) {
     var topLevelRoute: NavKey by topLevelRoute
+    val currentRoute: NavKey
+        get() = backStacks.getValue(topLevelRoute).last()
 
     @Composable
     fun toDecoratedEntries(
@@ -26,7 +28,7 @@ class NavigationState(
             rememberDecoratedNavEntries(
                 backStack = stack,
                 entryDecorators = decorators,
-                entryProvider = entryProvider
+                entryProvider = entryProvider,
             )
         }
 

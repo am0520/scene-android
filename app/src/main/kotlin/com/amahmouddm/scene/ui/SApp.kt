@@ -1,17 +1,22 @@
 package com.amahmouddm.scene.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldValue
+import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -26,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import com.amahmouddm.scene.R
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.navigation.Navigator
 import com.amahmouddm.scene.core.navigation.rememberNavigationState
@@ -43,10 +50,9 @@ internal fun SApp(
         ) {
             val navigationState = rememberNavigationState(
                 startRoute = HomeNavKey,
-                topLevelRoutes = setOf(
-                    HomeNavKey,
-                    FavouritesNavKey
-                )
+                topLevelRoutes = topLevelDestinations
+                    .map { it.route }
+                    .toSet(),
             )
 
             val navigator = remember(navigationState) {
@@ -54,7 +60,7 @@ internal fun SApp(
             }
 
             val entryProvider = remember(navigator) {
-                entryProvider<NavKey> {
+                entryProvider {
                     entry<HomeNavKey> {
                         PlaceholderScreen(
                             title = "Home",
@@ -83,30 +89,76 @@ internal fun SApp(
                 }
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .safeContentPadding()
-            ) {
-                Row {
-                    Button(onClick = { navigator.navigate(HomeNavKey) }) {
-                        Text("Home")
-                    }
+            val showNavigation =
+                navigationState.currentRoute == navigationState.topLevelRoute
 
-                    Button(onClick = { navigator.navigate(FavouritesNavKey) }) {
-                        Text("Favourites")
-                    }
+            val scaffoldState = rememberNavigationSuiteScaffoldState(
+                initialValue = if (showNavigation)
+                    NavigationSuiteScaffoldValue.Visible
+                else
+                    NavigationSuiteScaffoldValue.Hidden
+            )
+
+            LaunchedEffect(showNavigation) {
+                if (showNavigation) {
+                    scaffoldState.show()
+                } else {
+                    scaffoldState.hide()
                 }
-
+            }
+            NavigationSuiteScaffold(
+                state = scaffoldState,
+                navigationItems = {
+                    topLevelDestinations.forEach { destination ->
+                        NavigationSuiteItem(
+                            selected = navigationState.topLevelRoute ==
+                                destination.route,
+                            onClick = {
+                                navigator.navigate(destination.route)
+                            },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(destination.icon),
+                                    contentDescription = null,
+                                )
+                            },
+                            label = {
+                                Text(destination.label)
+                            },
+                        )
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+            ) {
                 NavDisplay(
                     entries = navigationState.toDecoratedEntries(entryProvider),
                     onBack = navigator::goBack,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }
     }
 }
+
+private data class TopLevelDestination(
+    val route: NavKey,
+    val label: String,
+    @DrawableRes
+    val icon: Int,
+)
+
+private val topLevelDestinations = listOf(
+    TopLevelDestination(
+        route = HomeNavKey,
+        label = "Home",
+        icon = R.drawable.ic_launcher_foreground,
+    ),
+    TopLevelDestination(
+        route = FavouritesNavKey,
+        label = "Favourites",
+        icon = R.drawable.ic_launcher_foreground,
+    ),
+)
 
 @Serializable
 private data object HomeNavKey : NavKey
