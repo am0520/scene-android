@@ -46,7 +46,7 @@ internal fun SApp(
         Surface(
             color = MaterialTheme.colorScheme.background,
             modifier = modifier
-                .fillMaxSize()
+                .fillMaxSize(),
         ) {
             val navigationState = rememberNavigationState(
                 startRoute = HomeNavKey,
@@ -66,7 +66,7 @@ internal fun SApp(
                             title = "Home",
                             onItemClick = { id ->
                                 navigator.navigate(DetailsNavKey(id, "Home"))
-                            }
+                            },
                         )
                     }
 
@@ -75,7 +75,7 @@ internal fun SApp(
                             title = "Favourites",
                             onItemClick = { id ->
                                 navigator.navigate(DetailsNavKey(id, "Favourites"))
-                            }
+                            },
                         )
                     }
 
@@ -83,7 +83,7 @@ internal fun SApp(
                         PlaceholderDetailsScreen(
                             id = route.id,
                             source = route.source,
-                            onBack = navigator::goBack
+                            onBack = navigator::goBack,
                         )
                     }
                 }
@@ -96,7 +96,7 @@ internal fun SApp(
                 initialValue = if (showNavigation)
                     NavigationSuiteScaffoldValue.Visible
                 else
-                    NavigationSuiteScaffoldValue.Hidden
+                    NavigationSuiteScaffoldValue.Hidden,
             )
 
             LaunchedEffect(showNavigation) {
@@ -183,11 +183,11 @@ private fun PlaceholderScreen(
             .fillMaxSize()
             .wrapContentSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
             text = title,
-            fontSize = 40.sp
+            fontSize = 40.sp,
         )
 
         Button(onClick = { onItemClick(1) }) {
@@ -216,11 +216,11 @@ private fun PlaceholderDetailsScreen(
             .fillMaxSize()
             .wrapContentSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
             text = "Details $id",
-            fontSize = 40.sp
+            fontSize = 40.sp,
         )
 
         Text("Opened from $source")
@@ -228,7 +228,7 @@ private fun PlaceholderDetailsScreen(
         OutlinedTextField(
             value = text,
             onValueChange = { text = it },
-            label = { Text("Test state retention") }
+            label = { Text("Test state retention") },
         )
 
         Button(onClick = onBack) {
@@ -251,7 +251,7 @@ private fun PlaceholderScreenPreview() {
     AppTheme {
         PlaceholderScreen(
             title = "Home",
-            onItemClick = {}
+            onItemClick = {},
         )
     }
 }
@@ -263,7 +263,7 @@ private fun PlaceholderDetailsScreenPreview() {
         PlaceholderDetailsScreen(
             id = 1,
             source = "Home",
-            onBack = {}
+            onBack = {},
         )
     }
 }
