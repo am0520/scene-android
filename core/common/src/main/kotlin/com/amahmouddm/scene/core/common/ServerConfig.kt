@@ -1,7 +1,5 @@
 package com.amahmouddm.scene.core.common
 
-import com.amahmouddm.scene.core.common.ServerConfig.Companion.create
-
 /**
  * Configuration required to connect to a server.
  *

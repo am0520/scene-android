@@ -9,14 +9,14 @@ import com.amahmouddm.scene.core.designsystem.R
 private val provider = GoogleFont.Provider(
     providerAuthority = "com.google.android.gms.fonts",
     providerPackage = "com.google.android.gms",
-    certificates = R.array.core_designsystem_com_google_android_gms_fonts_certs
+    certificates = R.array.core_designsystem_com_google_android_gms_fonts_certs,
 )
 
 private val fontFamily = FontFamily(
     Font(
         googleFont = GoogleFont("Lato"),
         fontProvider = provider,
-    )
+    ),
 )
 
 private val baseline = Typography()

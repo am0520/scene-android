@@ -1,12 +1,12 @@
 package com.amahmouddm.scene.core.common.result
 
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertSame
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.test.runTest
 
 class SafeCallTest {
 
@@ -17,7 +17,7 @@ class SafeCallTest {
 
         // When
         val result = safeCall(
-            mapError = { "" }
+            mapError = { "" },
         ) {
             expected
         }
@@ -36,7 +36,7 @@ class SafeCallTest {
 
         // When
         val result = safeCall<String, String>(
-            mapError = { "" }
+            mapError = { "" },
         ) {
             throw exception
         }
@@ -55,7 +55,7 @@ class SafeCallTest {
         // When
         val result = assertFailsWith<CancellationException> {
             safeCall<String, String>(
-                mapError = { "" }
+                mapError = { "" },
             ) {
                 throw exception
             }

@@ -24,7 +24,7 @@ class TestNetworkEngine @Inject constructor() :
     val engine = MockEngine.Queue(config)
 
     override fun create(
-        block: MockEngineConfig.() -> Unit
+        block: MockEngineConfig.() -> Unit,
     ): HttpClientEngine {
         config.apply(block)
         return engine
