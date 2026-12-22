@@ -16,51 +16,11 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.serialization.NavKeySerializer
 
-class NavigationState(
-    val startRoute: NavKey,
-    topLevelRoute: MutableState<NavKey>,
-    val backStacks: Map<NavKey, NavBackStack<NavKey>>,
-) {
-    var topLevelRoute: NavKey by topLevelRoute
-    val currentRoute: NavKey
-        get() = backStacks.getValue(topLevelRoute).last()
-
-    @Composable
-    fun toDecoratedEntries(
-        entryProvider: (NavKey) -> NavEntry<NavKey>,
-    ): List<NavEntry<NavKey>> {
-
-        val decoratedEntries = backStacks.mapValues { (_, stack) ->
-
-            val decorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator<NavKey>(),
-            )
-
-            rememberDecoratedNavEntries(
-                backStack = stack,
-                entryDecorators = decorators,
-                entryProvider = entryProvider,
-            )
-        }
-
-        val currentEntries =
-            decoratedEntries.getValue(topLevelRoute)
-
-        return if (topLevelRoute == startRoute) {
-            currentEntries
-        } else {
-            decoratedEntries.getValue(startRoute) +
-                currentEntries
-        }
-    }
-}
-
 @Composable
 fun rememberNavigationState(
     startRoute: NavKey,
     topLevelRoutes: Set<NavKey>,
 ): NavigationState {
-
     require(startRoute in topLevelRoutes)
 
     val topLevelRoute = rememberNavKey(startRoute)
@@ -77,6 +37,44 @@ fun rememberNavigationState(
             topLevelRoute = topLevelRoute,
             backStacks = backStacks,
         )
+    }
+}
+
+class NavigationState(
+    val startRoute: NavKey,
+    topLevelRoute: MutableState<NavKey>,
+    val backStacks: Map<NavKey, NavBackStack<NavKey>>,
+) {
+    var topLevelRoute: NavKey by topLevelRoute
+    val currentRoute: NavKey
+        get() = backStacks.getValue(topLevelRoute).last()
+}
+
+@Composable
+fun NavigationState.toDecoratedEntries(
+    entryProvider: (NavKey) -> NavEntry<NavKey>,
+): List<NavEntry<NavKey>> {
+    val decoratedEntries = backStacks.mapValues { (_, stack) ->
+
+        val decorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator<NavKey>(),
+        )
+
+        rememberDecoratedNavEntries(
+            backStack = stack,
+            entryDecorators = decorators,
+            entryProvider = entryProvider,
+        )
+    }
+
+    val currentEntries =
+        decoratedEntries.getValue(topLevelRoute)
+
+    return if (topLevelRoute == startRoute) {
+        currentEntries
+    } else {
+        decoratedEntries.getValue(startRoute) +
+            currentEntries
     }
 }
 

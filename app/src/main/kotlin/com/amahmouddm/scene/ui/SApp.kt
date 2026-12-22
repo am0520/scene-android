@@ -36,6 +36,7 @@ import com.amahmouddm.scene.R
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.navigation.Navigator
 import com.amahmouddm.scene.core.navigation.rememberNavigationState
+import com.amahmouddm.scene.core.navigation.toDecoratedEntries
 import kotlinx.serialization.Serializable
 
 @Composable
