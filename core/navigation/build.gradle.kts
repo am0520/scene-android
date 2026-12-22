@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.scene.android.library)
     alias(libs.plugins.scene.android.compose.runtime)
     alias(libs.plugins.scene.android.test.robolectric)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -10,10 +11,15 @@ android {
 
 dependencies {
     api(libs.androidx.navigation3.runtime)
+    @Suppress("AvoidDuplicateDependencies")
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.runtime)
 
     implementation(libs.androidx.compose.runtimeSaveable)
 
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    @Suppress("AvoidDuplicateDependencies")
+    testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test)
 }
