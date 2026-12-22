@@ -1,9 +1,11 @@
 import com.amahmouddm.scene.configureKotlinAndroid
 import com.amahmouddm.scene.configureKotlinTesting
+import com.amahmouddm.scene.libs
 import com.android.build.api.dsl.LibraryExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.dependencies
 
 internal abstract class AndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -20,6 +22,10 @@ internal abstract class AndroidLibraryConventionPlugin : Plugin<Project> {
             }
 
             configureKotlinTesting()
+
+            dependencies {
+                "testImplementation"(libs.findLibrary("androidx-test-junit").get())
+            }
         }
     }
 }

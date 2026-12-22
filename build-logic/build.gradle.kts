@@ -61,5 +61,9 @@ gradlePlugin {
             id = libs.plugins.scene.android.feature.get().pluginId
             implementationClass = "AndroidFeatureConventionPlugin"
         }
+        register("androidTestRobolectric") {
+            id = libs.plugins.scene.android.test.robolectric.get().pluginId
+            implementationClass = "AndroidTestRobolectricConventionPlugin"
+        }
     }
 }

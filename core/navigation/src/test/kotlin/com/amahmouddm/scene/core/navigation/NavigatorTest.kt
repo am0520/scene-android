@@ -7,11 +7,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class NavigatorTest {
-
-    private data object HomeNavKey : NavKey
-    private data object FavouritesNavKey : NavKey
-    private data object DetailsNavKey : NavKey
-
     @Test
     fun `navigate to top level selects it`() {
         // Arrange
@@ -133,6 +128,65 @@ class NavigatorTest {
             state.backStacks.getValue(HomeNavKey).toList(),
         )
 
+        assertEquals(
+            listOf(FavouritesNavKey),
+            state.backStacks.getValue(FavouritesNavKey).toList(),
+        )
+    }
+
+    @Test
+    fun `repeated top level navigation does not duplicate destinations`() {
+        // Arrange
+        val state = NavigationState(
+            startRoute = HomeNavKey,
+            topLevelRoute = mutableStateOf<NavKey>(HomeNavKey),
+            backStacks = mapOf(
+                HomeNavKey to NavBackStack<NavKey>(HomeNavKey),
+                FavouritesNavKey to NavBackStack<NavKey>(FavouritesNavKey),
+            ),
+        )
+        val navigator = Navigator(state)
+
+        // Act
+        navigator.navigate(FavouritesNavKey)
+        navigator.navigate(HomeNavKey)
+        navigator.navigate(FavouritesNavKey)
+
+        // Assert
+        assertEquals(FavouritesNavKey, state.topLevelRoute)
+        assertEquals(
+            listOf(HomeNavKey),
+            state.backStacks.getValue(HomeNavKey).toList(),
+        )
+        assertEquals(
+            listOf(FavouritesNavKey),
+            state.backStacks.getValue(FavouritesNavKey).toList(),
+        )
+    }
+
+    @Test
+    fun `repeated nested navigation allows duplicate destinations`() {
+        // Arrange
+        val state = NavigationState(
+            startRoute = HomeNavKey,
+            topLevelRoute = mutableStateOf<NavKey>(HomeNavKey),
+            backStacks = mapOf(
+                HomeNavKey to NavBackStack<NavKey>(HomeNavKey),
+                FavouritesNavKey to NavBackStack<NavKey>(FavouritesNavKey),
+            ),
+        )
+        val navigator = Navigator(state)
+
+        // Act
+        navigator.navigate(DetailsNavKey)
+        navigator.navigate(DetailsNavKey)
+
+        // Assert
+        assertEquals(HomeNavKey, state.topLevelRoute)
+        assertEquals(
+            listOf(HomeNavKey, DetailsNavKey, DetailsNavKey),
+            state.backStacks.getValue(HomeNavKey).toList(),
+        )
         assertEquals(
             listOf(FavouritesNavKey),
             state.backStacks.getValue(FavouritesNavKey).toList(),

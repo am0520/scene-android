@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.scene.android.library)
     alias(libs.plugins.scene.android.compose.runtime)
+    alias(libs.plugins.scene.android.test.robolectric)
 }
 
 android {
@@ -13,4 +14,6 @@ dependencies {
     api(libs.androidx.compose.runtime)
 
     implementation(libs.androidx.compose.runtimeSaveable)
+
+    testImplementation(libs.androidx.compose.ui.test)
 }
