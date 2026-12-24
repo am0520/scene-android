@@ -14,7 +14,7 @@ private val provider = GoogleFont.Provider(
 
 private val fontFamily = FontFamily(
     Font(
-        googleFont = GoogleFont("Lato"),
+        googleFont = GoogleFont("Roboto"),
         fontProvider = provider,
     ),
 )
