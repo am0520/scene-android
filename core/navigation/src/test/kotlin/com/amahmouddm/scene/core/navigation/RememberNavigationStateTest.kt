@@ -14,9 +14,10 @@ class RememberNavigationStateTest {
 
     @Test
     fun `starts at the configured root`() {
+        // Arrange
         lateinit var state: NavigationState
 
-        // Arrange & Act
+        // Act
         composeTestRule.setContent {
             state = rememberNavigationState(
                 startRoute = SecondRoot,

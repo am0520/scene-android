@@ -19,8 +19,10 @@ class NavigatorTest {
 
     @Test
     fun `selecting a root switches stacks`() {
+        // Act
         navigator.navigate(SecondRoot)
 
+        // Assert
         assertEquals(SecondRoot, state.topLevelRoute)
         assertEquals(SecondRoot, state.currentRoute)
         assertStacks(listOf(FirstRoot), listOf(SecondRoot))
@@ -28,21 +30,28 @@ class NavigatorTest {
 
     @Test
     fun `reselecting the active root leaves both stacks unchanged`() {
-        navigator.navigate(SecondRoot)
+        // Arrange
         navigator.navigate(SecondRoot)
 
+        // Act
+        navigator.navigate(SecondRoot)
+
+        // Assert
         assertEquals(SecondRoot, state.topLevelRoute)
         assertStacks(listOf(FirstRoot), listOf(SecondRoot))
     }
 
     @Test
     fun `switching back preserves nested entries`() {
+        // Arrange
         navigator.navigate(SecondRoot)
         navigator.navigate(Child)
         navigator.navigate(FirstRoot)
 
+        // Act
         navigator.navigate(SecondRoot)
 
+        // Assert
         assertEquals(SecondRoot, state.topLevelRoute)
         assertEquals(Child, state.currentRoute)
         assertStacks(listOf(FirstRoot), listOf(SecondRoot, Child))
@@ -50,41 +59,54 @@ class NavigatorTest {
 
     @Test
     fun `nested navigation adds to the active stack`() {
+        // Arrange
         navigator.navigate(SecondRoot)
 
+        // Act
         navigator.navigate(Child)
 
+        // Assert
         assertEquals(SecondRoot, state.topLevelRoute)
         assertStacks(listOf(FirstRoot), listOf(SecondRoot, Child))
     }
 
     @Test
-    fun `a nested route can appear twice`() {
-        navigator.navigate(Child)
+    fun `navigating to the same child twice adds two entries`() {
+        // Arrange
         navigator.navigate(Child)
 
+        // Act
+        navigator.navigate(Child)
+
+        // Assert
         assertEquals(FirstRoot, state.topLevelRoute)
         assertStacks(listOf(FirstRoot, Child, Child), listOf(SecondRoot))
     }
 
     @Test
     fun `Back removes only the current entry`() {
+        // Arrange
         navigator.navigate(SecondRoot)
         navigator.navigate(Child)
         navigator.navigate(Child)
 
+        // Act
         navigator.goBack()
 
+        // Assert
         assertEquals(SecondRoot, state.topLevelRoute)
         assertStacks(listOf(FirstRoot), listOf(SecondRoot, Child))
     }
 
     @Test
     fun `Back from another root returns to the start stack`() {
+        // Arrange
         navigator.navigate(SecondRoot)
 
+        // Act
         navigator.goBack()
 
+        // Assert
         assertEquals(FirstRoot, state.topLevelRoute)
         assertStacks(listOf(FirstRoot), listOf(SecondRoot))
     }

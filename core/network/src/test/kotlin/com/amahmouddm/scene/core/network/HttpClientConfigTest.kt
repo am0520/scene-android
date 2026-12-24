@@ -14,8 +14,10 @@ import kotlinx.coroutines.test.runTest
 class HttpClientConfigTest {
 
     @Test
-    fun `client uses configured timeouts`() = runTest {
+    fun `requests use the configured client timeouts`() = runTest {
+        // Arrange
         val engine = MockEngine { request ->
+            // Assert
             val timeout = requireNotNull(
                 request.getCapabilityOrNull(HttpTimeoutCapability),
             )
@@ -39,6 +41,7 @@ class HttpClientConfigTest {
             )
         }
 
+        // Act
         client.get("https://example.com")
     }
 }

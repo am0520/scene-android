@@ -9,15 +9,15 @@ class OutcomeMapSuccessTest {
 
     @Test
     fun `transforms success data`() {
-        // Given
+        // Arrange
         val outcome: Outcome<Int, String> = Outcome.Success(2)
 
-        // When
+        // Act
         val result = outcome.mapSuccess { value ->
             value * 3
         }
 
-        // Then
+        // Assert
         assertEquals(
             expected = Outcome.Success(6),
             actual = result,
@@ -26,15 +26,15 @@ class OutcomeMapSuccessTest {
 
     @Test
     fun `returns failure unchanged`() {
-        // Given
+        // Arrange
         val failure: Outcome<Int, String> = Outcome.Failure("Network error")
 
-        // When
+        // Act
         val result = failure.mapSuccess { value ->
             value * 3
         }
 
-        // Then
+        // Assert
         assertSame(
             expected = failure,
             actual = result,
@@ -43,18 +43,18 @@ class OutcomeMapSuccessTest {
 
     @Test
     fun `does not invoke transform for failure`() {
-        // Given
+        // Arrange
         val failure: Outcome<Int, String> = Outcome.Failure("Network error")
 
         var transformInvoked = false
 
-        // When
+        // Act
         failure.mapSuccess { value ->
             transformInvoked = true
             value * 3
         }
 
-        // Then
+        // Assert
         assertFalse(transformInvoked)
     }
 }

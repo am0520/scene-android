@@ -35,31 +35,39 @@ class NavigationComponentTest {
     @Test
     @Config(qualifiers = "w400dp-h840dp-port-mdpi")
     fun `compact width shows the compact bar`() {
+        // Assert
         assertBar(compact = true)
     }
 
     @Test
     @Config(qualifiers = "w840dp-h400dp-land-mdpi")
     fun `compact height alone shows the medium bar`() {
+        // Assert
         assertBar(compact = false)
     }
 
     @Test
     fun `tabletop mode replaces the rail with the medium bar`() {
+        // Arrange
         assertRail()
 
+        // Act
         setHorizontalFold(State.HALF_OPENED)
 
+        // Assert
         assertBar(compact = false)
     }
 
     @Test
     fun `leaving tabletop mode restores the rail`() {
+        // Arrange
         setHorizontalFold(State.HALF_OPENED)
         assertBar(compact = false)
 
+        // Act
         setHorizontalFold(State.FLAT)
 
+        // Assert
         assertRail()
     }
 

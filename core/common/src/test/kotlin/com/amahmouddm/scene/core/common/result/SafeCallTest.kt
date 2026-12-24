@@ -12,17 +12,17 @@ class SafeCallTest {
 
     @Test
     fun `returns success when call succeeds`() = runTest {
-        // Given
+        // Arrange
         val expected = "Hello"
 
-        // When
+        // Act
         val result = safeCall(
             mapError = { "" },
         ) {
             expected
         }
 
-        // Then
+        // Assert
         assertEquals(
             expected = Outcome.Success(expected),
             actual = result,
@@ -31,28 +31,28 @@ class SafeCallTest {
 
     @Test
     fun `returns failure when call throws exception`() = runTest {
-        // Given
+        // Arrange
         val exception = IllegalStateException()
 
-        // When
+        // Act
         val result = safeCall<String, String>(
             mapError = { "" },
         ) {
             throw exception
         }
 
-        // Then
+        // Assert
         assertIs<Outcome.Failure<String>>(
             value = result,
         )
     }
 
     @Test
-    fun `rethrows cancellation exception`() = runTest {
-        // Given
+    fun `a cancellation exception propagates unchanged`() = runTest {
+        // Arrange
         val exception = CancellationException()
 
-        // When
+        // Act
         val result = assertFailsWith<CancellationException> {
             safeCall<String, String>(
                 mapError = { "" },
@@ -61,7 +61,7 @@ class SafeCallTest {
             }
         }
 
-        // Then
+        // Assert
         assertSame(
             expected = exception,
             actual = result,

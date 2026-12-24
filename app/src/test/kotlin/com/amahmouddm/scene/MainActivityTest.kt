@@ -21,18 +21,25 @@ class MainActivityTest {
 
     @Test
     fun `recreation restores the active entry`() {
+        // Arrange
         val draft = "Unsaved text"
         composeTestRule.onAllNodes(isSelectable())[1].performClick()
         composeTestRule.onNodeWithText("Open item 2").performClick()
         composeTestRule.onNode(hasSetTextAction()).performTextInput(draft)
         composeTestRule.waitForIdle()
 
+        // Act
         composeTestRule.activityRule.scenario.recreate()
         composeTestRule.waitForIdle()
 
+        // Assert
         composeTestRule.onNodeWithText("Details 2").assertIsDisplayed()
         composeTestRule.onNode(hasSetTextAction()).assertTextContains(draft)
+
+        // Act
         composeTestRule.onNodeWithText("Go back").performClick()
+
+        // Assert
         composeTestRule.onAllNodes(isSelectable())[1].assertIsDisplayed().assertIsSelected()
     }
 }
