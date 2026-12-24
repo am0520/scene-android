@@ -33,6 +33,8 @@ dependencies {
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.compose.material3.adaptiveNavigationSuite)
 
+    testImplementation(libs.androidx.window.testing)
+
     // features api . placeholders
 
     api(libs.androidx.navigation3.runtime)
@@ -42,6 +44,4 @@ dependencies {
     // features impl . placeholders
 
     //implementation(projects.core.navigation)
-
-    testImplementation(libs.androidx.window.testing)
 }

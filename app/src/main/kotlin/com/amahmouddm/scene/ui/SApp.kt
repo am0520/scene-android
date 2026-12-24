@@ -162,13 +162,13 @@ private val topLevelDestinations = listOf(
 )
 
 @Serializable
-private data object HomeNavKey : NavKey
+internal data object HomeNavKey : NavKey
 
 @Serializable
-private data object FavouritesNavKey : NavKey
+internal data object FavouritesNavKey : NavKey
 
 @Serializable
-private data class DetailsNavKey(
+internal data class DetailsNavKey(
     val id: Int,
     val source: String,
 ) : NavKey
