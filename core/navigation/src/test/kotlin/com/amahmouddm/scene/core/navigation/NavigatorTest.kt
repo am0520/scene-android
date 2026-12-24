@@ -7,189 +7,93 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class NavigatorTest {
+    private val state = NavigationState(
+        startRoute = FirstRoot,
+        topLevelRoute = mutableStateOf<NavKey>(FirstRoot),
+        backStacks = mapOf(
+            FirstRoot to NavBackStack<NavKey>(FirstRoot),
+            SecondRoot to NavBackStack<NavKey>(SecondRoot),
+        ),
+    )
+    private val navigator = Navigator(state)
+
     @Test
-    fun `navigate to top level selects it`() {
-        // Arrange
-        val state = NavigationState(
-            startRoute = HomeNavKey,
-            topLevelRoute = mutableStateOf<NavKey>(HomeNavKey),
-            backStacks = mapOf(
-                HomeNavKey to NavBackStack<NavKey>(HomeNavKey),
-                FavouritesNavKey to NavBackStack<NavKey>(FavouritesNavKey),
-            ),
-        )
+    fun `selecting a root switches stacks`() {
+        navigator.navigate(SecondRoot)
 
-        val navigator = Navigator(state)
-
-        // Act
-        navigator.navigate(FavouritesNavKey)
-
-        // Assert
-        assertEquals(FavouritesNavKey, state.topLevelRoute)
-
-        assertEquals(
-            listOf(HomeNavKey),
-            state.backStacks.getValue(HomeNavKey).toList(),
-        )
-
-        assertEquals(
-            listOf(FavouritesNavKey),
-            state.backStacks.getValue(FavouritesNavKey).toList(),
-        )
+        assertEquals(SecondRoot, state.topLevelRoute)
+        assertEquals(SecondRoot, state.currentRoute)
+        assertStacks(listOf(FirstRoot), listOf(SecondRoot))
     }
 
     @Test
-    fun `navigate to non top level adds it to current stack`() {
-        // Arrange
-        val state = NavigationState(
-            startRoute = HomeNavKey,
-            topLevelRoute = mutableStateOf<NavKey>(FavouritesNavKey),
-            backStacks = mapOf(
-                HomeNavKey to NavBackStack<NavKey>(HomeNavKey),
-                FavouritesNavKey to NavBackStack<NavKey>(FavouritesNavKey),
-            ),
-        )
+    fun `reselecting the active root leaves both stacks unchanged`() {
+        navigator.navigate(SecondRoot)
+        navigator.navigate(SecondRoot)
 
-        val navigator = Navigator(state)
-
-        // Act
-        navigator.navigate(DetailsNavKey)
-
-        // Assert
-        assertEquals(FavouritesNavKey, state.topLevelRoute)
-
-        assertEquals(
-            listOf(FavouritesNavKey, DetailsNavKey),
-            state.backStacks.getValue(FavouritesNavKey).toList(),
-        )
-
-        assertEquals(
-            listOf(HomeNavKey),
-            state.backStacks.getValue(HomeNavKey).toList(),
-        )
+        assertEquals(SecondRoot, state.topLevelRoute)
+        assertStacks(listOf(FirstRoot), listOf(SecondRoot))
     }
 
     @Test
-    fun `go back removes last entry from current stack`() {
-        // Arrange
-        val state = NavigationState(
-            startRoute = HomeNavKey,
-            topLevelRoute = mutableStateOf<NavKey>(FavouritesNavKey),
-            backStacks = mapOf(
-                HomeNavKey to NavBackStack<NavKey>(HomeNavKey),
-                FavouritesNavKey to NavBackStack<NavKey>(
-                    FavouritesNavKey,
-                    DetailsNavKey,
-                ),
-            ),
-        )
+    fun `switching back preserves nested entries`() {
+        navigator.navigate(SecondRoot)
+        navigator.navigate(Child)
+        navigator.navigate(FirstRoot)
 
-        val navigator = Navigator(state)
+        navigator.navigate(SecondRoot)
 
-        // Act
+        assertEquals(SecondRoot, state.topLevelRoute)
+        assertEquals(Child, state.currentRoute)
+        assertStacks(listOf(FirstRoot), listOf(SecondRoot, Child))
+    }
+
+    @Test
+    fun `nested navigation adds to the active stack`() {
+        navigator.navigate(SecondRoot)
+
+        navigator.navigate(Child)
+
+        assertEquals(SecondRoot, state.topLevelRoute)
+        assertStacks(listOf(FirstRoot), listOf(SecondRoot, Child))
+    }
+
+    @Test
+    fun `a nested route can appear twice`() {
+        navigator.navigate(Child)
+        navigator.navigate(Child)
+
+        assertEquals(FirstRoot, state.topLevelRoute)
+        assertStacks(listOf(FirstRoot, Child, Child), listOf(SecondRoot))
+    }
+
+    @Test
+    fun `Back removes only the current entry`() {
+        navigator.navigate(SecondRoot)
+        navigator.navigate(Child)
+        navigator.navigate(Child)
+
         navigator.goBack()
 
-        // Assert
-        assertEquals(FavouritesNavKey, state.topLevelRoute)
-
-        assertEquals(
-            listOf(FavouritesNavKey),
-            state.backStacks.getValue(FavouritesNavKey).toList(),
-        )
-
-        assertEquals(
-            listOf(HomeNavKey),
-            state.backStacks.getValue(HomeNavKey).toList(),
-        )
+        assertEquals(SecondRoot, state.topLevelRoute)
+        assertStacks(listOf(FirstRoot), listOf(SecondRoot, Child))
     }
 
     @Test
-    fun `go back from non start root selects start route`() {
-        // Arrange
-        val state = NavigationState(
-            startRoute = HomeNavKey,
-            topLevelRoute = mutableStateOf<NavKey>(FavouritesNavKey),
-            backStacks = mapOf(
-                HomeNavKey to NavBackStack<NavKey>(HomeNavKey),
-                FavouritesNavKey to NavBackStack<NavKey>(FavouritesNavKey),
-            ),
-        )
+    fun `Back from another root returns to the start stack`() {
+        navigator.navigate(SecondRoot)
 
-        val navigator = Navigator(state)
-
-        // Act
         navigator.goBack()
 
-        // Assert
-        assertEquals(HomeNavKey, state.topLevelRoute)
-
-        assertEquals(
-            listOf(HomeNavKey),
-            state.backStacks.getValue(HomeNavKey).toList(),
-        )
-
-        assertEquals(
-            listOf(FavouritesNavKey),
-            state.backStacks.getValue(FavouritesNavKey).toList(),
-        )
+        assertEquals(FirstRoot, state.topLevelRoute)
+        assertStacks(listOf(FirstRoot), listOf(SecondRoot))
     }
 
-    @Test
-    fun `repeated top level navigation does not duplicate destinations`() {
-        // Arrange
-        val state = NavigationState(
-            startRoute = HomeNavKey,
-            topLevelRoute = mutableStateOf<NavKey>(HomeNavKey),
-            backStacks = mapOf(
-                HomeNavKey to NavBackStack<NavKey>(HomeNavKey),
-                FavouritesNavKey to NavBackStack<NavKey>(FavouritesNavKey),
-            ),
-        )
-        val navigator = Navigator(state)
-
-        // Act
-        navigator.navigate(FavouritesNavKey)
-        navigator.navigate(HomeNavKey)
-        navigator.navigate(FavouritesNavKey)
-
-        // Assert
-        assertEquals(FavouritesNavKey, state.topLevelRoute)
-        assertEquals(
-            listOf(HomeNavKey),
-            state.backStacks.getValue(HomeNavKey).toList(),
-        )
-        assertEquals(
-            listOf(FavouritesNavKey),
-            state.backStacks.getValue(FavouritesNavKey).toList(),
-        )
-    }
-
-    @Test
-    fun `repeated nested navigation allows duplicate destinations`() {
-        // Arrange
-        val state = NavigationState(
-            startRoute = HomeNavKey,
-            topLevelRoute = mutableStateOf<NavKey>(HomeNavKey),
-            backStacks = mapOf(
-                HomeNavKey to NavBackStack<NavKey>(HomeNavKey),
-                FavouritesNavKey to NavBackStack<NavKey>(FavouritesNavKey),
-            ),
-        )
-        val navigator = Navigator(state)
-
-        // Act
-        navigator.navigate(DetailsNavKey)
-        navigator.navigate(DetailsNavKey)
-
-        // Assert
-        assertEquals(HomeNavKey, state.topLevelRoute)
-        assertEquals(
-            listOf(HomeNavKey, DetailsNavKey, DetailsNavKey),
-            state.backStacks.getValue(HomeNavKey).toList(),
-        )
-        assertEquals(
-            listOf(FavouritesNavKey),
-            state.backStacks.getValue(FavouritesNavKey).toList(),
-        )
+    private fun assertStacks(
+        first: List<NavKey>,
+        second: List<NavKey>,
+    ) {
+        assertEquals(first, state.backStacks.getValue(FirstRoot).toList())
+        assertEquals(second, state.backStacks.getValue(SecondRoot).toList())
     }
 }

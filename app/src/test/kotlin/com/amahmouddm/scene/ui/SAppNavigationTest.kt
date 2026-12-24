@@ -1,0 +1,53 @@
+package com.amahmouddm.scene.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.isNotSelected
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.amahmouddm.scene.MainActivity
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class SAppNavigationTest {
+    @get:Rule
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun `only top-level screens show the navigation component`() {
+        composeTestRule.onNode(isSelected()).assertIsDisplayed()
+        composeTestRule.onNode(isNotSelected()).assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("Open item 1").performClick()
+
+        composeTestRule.onNodeWithText("Details 1").assertIsDisplayed()
+        composeTestRule.onNode(isSelected()).assertIsNotDisplayed()
+        composeTestRule.onNode(isNotSelected()).assertIsNotDisplayed()
+
+        composeTestRule.onNodeWithText("Go back").performClick()
+
+        composeTestRule.onNode(isSelected()).assertIsDisplayed()
+        composeTestRule.onNode(isNotSelected()).assertIsDisplayed()
+    }
+
+    @Test
+    fun `Back from the second root returns to the start`() {
+        composeTestRule.onAllNodes(isSelectable())[0].assertIsSelected()
+        composeTestRule.onAllNodes(isSelectable())[1].performClick()
+        composeTestRule.onAllNodes(isSelectable())[1].assertIsSelected()
+
+        composeTestRule.activityRule.scenario.onActivity {
+            it.onBackPressedDispatcher.onBackPressed()
+        }
+
+        composeTestRule.onAllNodes(isSelectable())[0].assertIsSelected()
+        composeTestRule.onNodeWithText("Open item 1").assertIsDisplayed()
+    }
+}

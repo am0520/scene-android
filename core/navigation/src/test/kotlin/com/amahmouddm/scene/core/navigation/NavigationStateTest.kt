@@ -8,24 +8,23 @@ import kotlin.test.assertEquals
 
 class NavigationStateTest {
     @Test
-    fun `current route returns last destination of selected stack`() {
-        // Arrange
+    fun `current route follows the active stack`() {
         val state = NavigationState(
-            startRoute = HomeNavKey,
-            topLevelRoute = mutableStateOf<NavKey>(FavouritesNavKey),
+            startRoute = FirstRoot,
+            topLevelRoute = mutableStateOf<NavKey>(SecondRoot),
             backStacks = mapOf(
-                HomeNavKey to NavBackStack<NavKey>(HomeNavKey),
-                FavouritesNavKey to NavBackStack<NavKey>(
-                    FavouritesNavKey,
-                    DetailsNavKey,
+                FirstRoot to NavBackStack<NavKey>(FirstRoot),
+                SecondRoot to NavBackStack<NavKey>(
+                    SecondRoot,
+                    Child,
                 ),
             ),
         )
 
-        // Act
-        val currentRoute = state.currentRoute
+        assertEquals(Child, state.currentRoute)
 
-        // Assert
-        assertEquals(DetailsNavKey, currentRoute)
+        state.topLevelRoute = FirstRoot
+
+        assertEquals(FirstRoot, state.currentRoute)
     }
 }

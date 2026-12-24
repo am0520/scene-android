@@ -13,34 +13,35 @@ class RememberNavigationStateTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun `initial navigation state contains correct root destinations`() {
+    fun `starts at the configured root`() {
         lateinit var state: NavigationState
 
         // Arrange & Act
         composeTestRule.setContent {
             state = rememberNavigationState(
-                startRoute = HomeNavKey,
-                topLevelRoutes = setOf(
-                    HomeNavKey,
-                    FavouritesNavKey,
+                startRoute = SecondRoot,
+                topLevelRoutes = linkedSetOf(
+                    FirstRoot,
+                    SecondRoot,
                 ),
             )
         }
 
         // Assert
         composeTestRule.runOnIdle {
-            assertEquals(HomeNavKey, state.topLevelRoute)
+            assertEquals(SecondRoot, state.topLevelRoute)
+            assertEquals(SecondRoot, state.currentRoute)
             assertEquals(
-                setOf(HomeNavKey, FavouritesNavKey),
+                setOf(FirstRoot, SecondRoot),
                 state.backStacks.keys,
             )
             assertEquals(
-                listOf(HomeNavKey),
-                state.backStacks.getValue(HomeNavKey).toList(),
+                listOf(FirstRoot),
+                state.backStacks.getValue(FirstRoot).toList(),
             )
             assertEquals(
-                listOf(FavouritesNavKey),
-                state.backStacks.getValue(FavouritesNavKey).toList(),
+                listOf(SecondRoot),
+                state.backStacks.getValue(SecondRoot).toList(),
             )
         }
     }

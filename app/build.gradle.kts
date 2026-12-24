@@ -42,4 +42,6 @@ dependencies {
     // features impl . placeholders
 
     //implementation(projects.core.navigation)
+
+    testImplementation(libs.androidx.window.testing)
 }

@@ -4,10 +4,10 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data object HomeNavKey : NavKey
+internal data object FirstRoot : NavKey
 
 @Serializable
-internal data object FavouritesNavKey : NavKey
+internal data object SecondRoot : NavKey
 
 @Serializable
-internal data object DetailsNavKey : NavKey
+internal data object Child : NavKey
