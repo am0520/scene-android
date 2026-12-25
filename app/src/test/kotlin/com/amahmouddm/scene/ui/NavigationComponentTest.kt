@@ -82,12 +82,12 @@ class NavigationComponentTest {
 
     @Test
     @Config(qualifiers = "w400dp-h840dp-port-mdpi")
-    fun `compact bar with Favourites selected Screenshot`() {
+    fun `compact bar with Favourites selected screenshot`() {
         captureFavourites("compact-bar")
     }
 
     @Test
-    fun `navigation rail with Favourites selected Screenshot`() {
+    fun `navigation rail with Favourites selected screenshot`() {
         captureFavourites("rail")
     }
 
