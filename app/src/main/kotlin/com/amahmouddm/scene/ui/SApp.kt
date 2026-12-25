@@ -260,6 +260,13 @@ private fun PlaceholderDetailsScreen(
     uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
 )
 @Preview(
+    name = "Compact bar (200% font scale)",
+    widthDp = 400,
+    heightDp = 840,
+    fontScale = 2f,
+    uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
+)
+@Preview(
     name = "Medium bar",
     widthDp = 840,
     heightDp = 400,
