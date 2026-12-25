@@ -108,7 +108,10 @@ class NavigationComponentTest {
             useUnmergedTree = true,
         ).fetchSemanticsNode().boundsInRoot
         if (compact) {
-            assertTrue("Expected the label below the icon", label.top > second.center.y)
+            assertTrue(
+                "Expected the label centred below the icon",
+                label.center.y > second.center.y && second.center.x in label.left..label.right,
+            )
         } else {
             assertTrue(
                 "Expected the label beside the icon",
