@@ -1,7 +1,27 @@
 naming:
+  EnumNaming:
+    enumEntryPattern: &upperSnakeCase '[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*'
   FunctionNaming:
     ignoreAnnotated: ['Composable']
+  ObjectPropertyNaming:
+    constantPattern: *upperSnakeCase
+  TopLevelPropertyNaming:
+    constantPattern: *upperSnakeCase
 
 exceptions:
   TooGenericExceptionCaught:
     active: false
+
+style:
+  BracesOnIfStatements:
+    active: true
+    singleLine: 'never'
+    multiLine: 'always'
+  ClassOrdering:
+    active: true
+  MandatoryBracesLoops:
+    active: true
+  MaxLineLength:
+    maxLineLength: 100
+  NoTabs:
+    active: true

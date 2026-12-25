@@ -113,10 +113,11 @@ private fun SAppScaffold(
     content: @Composable () -> Unit,
 ) {
     val scaffoldState = rememberNavigationSuiteScaffoldState(
-        initialValue = if (showNavigation)
+        initialValue = if (showNavigation) {
             NavigationSuiteScaffoldValue.Visible
-        else
-            NavigationSuiteScaffoldValue.Hidden,
+        } else {
+            NavigationSuiteScaffoldValue.Hidden
+        },
     )
 
     LaunchedEffect(showNavigation) {
