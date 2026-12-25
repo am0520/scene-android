@@ -1,14 +1,15 @@
 package com.amahmouddm.scene.ui
 
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.isNotSelected
-import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.layout.FoldingFeature.Orientation
 import androidx.window.layout.FoldingFeature.State
@@ -31,6 +32,9 @@ class NavigationComponentTest {
 
     @get:Rule(order = 1)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
+
+    private val home = isSelectable() and hasText("Home")
+    private val favourites = isSelectable() and hasText("Favourites")
 
     @Test
     @Config(qualifiers = "w400dp-h840dp-port-mdpi")
@@ -59,16 +63,18 @@ class NavigationComponentTest {
     }
 
     @Test
-    fun `leaving tabletop mode restores the rail`() {
+    fun `leaving tabletop mode restores the rail with Favourites still selected`() {
         // Arrange
         setHorizontalFold(State.HALF_OPENED)
         assertBar(compact = false)
+        composeTestRule.onNode(favourites).performClick().assertIsSelected()
 
         // Act
         setHorizontalFold(State.FLAT)
 
         // Assert
         assertRail()
+        composeTestRule.onNode(favourites).assertIsDisplayed().assertIsSelected()
     }
 
     private fun setHorizontalFold(state: State) {
@@ -90,16 +96,15 @@ class NavigationComponentTest {
             .boundsInRoot
 
     private fun assertBar(compact: Boolean) {
-        val first = itemBounds(isSelected())
-        val second = itemBounds(isNotSelected())
+        val first = itemBounds(home)
+        val second = itemBounds(favourites)
         val window = composeTestRule.onRoot().fetchSemanticsNode().boundsInRoot
         assertTrue("Expected a bottom bar", first.top > window.center.y)
         assertTrue("Expected side-by-side items", first.center.x < second.left)
 
         // Compact items put the label below the icon. Medium items place it beside the icon.
         val label = composeTestRule.onNode(
-            SemanticsMatcher.keyIsDefined(SemanticsProperties.Text) and
-                hasAnyAncestor(isNotSelected()),
+            hasText("Favourites") and hasAnyAncestor(isSelectable()),
             useUnmergedTree = true,
         ).fetchSemanticsNode().boundsInRoot
         if (compact) {
@@ -113,8 +118,8 @@ class NavigationComponentTest {
     }
 
     private fun assertRail() {
-        val first = itemBounds(isSelected())
-        val second = itemBounds(isNotSelected())
+        val first = itemBounds(home)
+        val second = itemBounds(favourites)
         val window = composeTestRule.onRoot().fetchSemanticsNode().boundsInRoot
         assertTrue("Expected a leading rail", first.right < window.center.x)
         assertTrue("Expected vertically stacked items", first.center.y < second.top)

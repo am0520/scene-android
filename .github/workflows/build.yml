@@ -38,6 +38,14 @@ jobs:
       - name: Run checks
         run: ./gradlew check -Proborazzi.test.record=true
 
+      - name: Upload initial navigation references for review
+        uses: actions/upload-artifact@v7
+        with:
+          name: navigation-references
+          path: app/src/test/screenshots/debug/container/navigation/*.png
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug
 
