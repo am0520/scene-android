@@ -17,14 +17,17 @@ import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.amahmouddm.scene.MainActivity
+import com.amahmouddm.scene.core.screenshottesting.captureScreenshot
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w840dp-h900dp-port-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NavigationComponentTest {
     // Install the window tracker before the activity starts collecting posture changes.
     @get:Rule(order = 0)
@@ -75,6 +78,33 @@ class NavigationComponentTest {
         // Assert
         assertRail()
         composeTestRule.onNode(favourites).assertIsDisplayed().assertIsSelected()
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h840dp-port-mdpi")
+    fun `compact bar with Favourites selected`() {
+        captureFavourites("compact-bar")
+    }
+
+    @Test
+    fun `navigation rail with Favourites selected`() {
+        captureFavourites("rail")
+    }
+
+    private fun captureFavourites(layout: String) {
+        // Arrange
+        val favouritesItem = composeTestRule.onNode(favourites)
+
+        // Act
+        favouritesItem.performClick()
+        composeTestRule.waitForIdle()
+
+        // Assert
+        favouritesItem.assertIsDisplayed().assertIsSelected()
+        composeTestRule.captureScreenshot(
+            categories = listOf("container", "navigation"),
+            qualifiers = listOf(layout, "favourites"),
+        )
     }
 
     private fun setHorizontalFold(state: State) {
