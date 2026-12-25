@@ -15,6 +15,10 @@
 !/.idea/dictionaries/
 !/.idea/dictionaries/**
 
+# Keep Detekt plugin configuration
+# -------------------------
+!/.idea/detekt.xml
+
 # Screenshots / screen recordings from devices
 # ------------------------- -------------------------
 /captures/
