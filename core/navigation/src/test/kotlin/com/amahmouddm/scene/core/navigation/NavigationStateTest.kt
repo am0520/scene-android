@@ -2,7 +2,6 @@ package com.amahmouddm.scene.core.navigation
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.navigation3.runtime.NavBackStack
-import androidx.navigation3.runtime.NavKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -12,10 +11,10 @@ class NavigationStateTest {
         // Arrange
         val state = NavigationState(
             startRoute = FirstRoot,
-            topLevelRoute = mutableStateOf<NavKey>(SecondRoot),
+            topLevelRoute = mutableStateOf(SecondRoot),
             backStacks = mapOf(
-                FirstRoot to NavBackStack<NavKey>(FirstRoot),
-                SecondRoot to NavBackStack<NavKey>(
+                FirstRoot to NavBackStack(FirstRoot),
+                SecondRoot to NavBackStack(
                     SecondRoot,
                     Child,
                 ),

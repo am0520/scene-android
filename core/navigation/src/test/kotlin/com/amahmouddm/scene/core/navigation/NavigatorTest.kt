@@ -9,10 +9,10 @@ import kotlin.test.assertEquals
 class NavigatorTest {
     private val state = NavigationState(
         startRoute = FirstRoot,
-        topLevelRoute = mutableStateOf<NavKey>(FirstRoot),
+        topLevelRoute = mutableStateOf(FirstRoot),
         backStacks = mapOf(
-            FirstRoot to NavBackStack<NavKey>(FirstRoot),
-            SecondRoot to NavBackStack<NavKey>(SecondRoot),
+            FirstRoot to NavBackStack(FirstRoot),
+            SecondRoot to NavBackStack(SecondRoot),
         ),
     )
     private val navigator = Navigator(state)
