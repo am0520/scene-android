@@ -90,46 +90,10 @@ internal fun SApp(
                 }
             }
 
-            val showNavigation =
-                navigationState.currentRoute == navigationState.topLevelRoute
-
-            val scaffoldState = rememberNavigationSuiteScaffoldState(
-                initialValue = if (showNavigation)
-                    NavigationSuiteScaffoldValue.Visible
-                else
-                    NavigationSuiteScaffoldValue.Hidden,
-            )
-
-            LaunchedEffect(showNavigation) {
-                if (showNavigation) {
-                    scaffoldState.show()
-                } else {
-                    scaffoldState.hide()
-                }
-            }
-            NavigationSuiteScaffold(
-                state = scaffoldState,
-                navigationItems = {
-                    topLevelDestinations.forEach { destination ->
-                        NavigationSuiteItem(
-                            selected = navigationState.topLevelRoute ==
-                                destination.route,
-                            onClick = {
-                                navigator.navigate(destination.route)
-                            },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(destination.icon),
-                                    contentDescription = null,
-                                )
-                            },
-                            label = {
-                                Text(destination.label)
-                            },
-                        )
-                    }
-                },
-                modifier = Modifier.fillMaxSize(),
+            SAppScaffold(
+                selectedRoute = navigationState.topLevelRoute,
+                showNavigation = navigationState.currentRoute == navigationState.topLevelRoute,
+                onNavigate = navigator::navigate,
             ) {
                 NavDisplay(
                     entries = navigationState.toDecoratedEntries(entryProvider),
@@ -139,6 +103,54 @@ internal fun SApp(
             }
         }
     }
+}
+
+@Composable
+private fun SAppScaffold(
+    selectedRoute: NavKey,
+    showNavigation: Boolean,
+    onNavigate: (NavKey) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val scaffoldState = rememberNavigationSuiteScaffoldState(
+        initialValue = if (showNavigation)
+            NavigationSuiteScaffoldValue.Visible
+        else
+            NavigationSuiteScaffoldValue.Hidden,
+    )
+
+    LaunchedEffect(showNavigation) {
+        if (showNavigation) {
+            scaffoldState.show()
+        } else {
+            scaffoldState.hide()
+        }
+    }
+
+    NavigationSuiteScaffold(
+        state = scaffoldState,
+        navigationItems = {
+            topLevelDestinations.forEach { destination ->
+                NavigationSuiteItem(
+                    selected = selectedRoute == destination.route,
+                    onClick = {
+                        onNavigate(destination.route)
+                    },
+                    icon = {
+                        Icon(
+                            painter = painterResource(destination.icon),
+                            contentDescription = null,
+                        )
+                    },
+                    label = {
+                        Text(destination.label)
+                    },
+                )
+            }
+        },
+        modifier = Modifier.fillMaxSize(),
+        content = content,
+    )
 }
 
 private data class TopLevelDestination(
