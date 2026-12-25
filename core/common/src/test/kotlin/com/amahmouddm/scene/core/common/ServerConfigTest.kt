@@ -6,12 +6,14 @@ import kotlin.test.assertEquals
 class ServerConfigTest {
 
     @Test
-    fun `adds trailing slash to base url`() {
+    fun `adds a trailing slash when the base URL lacks one`() {
+        // Act
         val config = ServerConfig.create(
             baseUrl = "https://example.com",
             accessToken = "token",
         )
 
+        // Assert
         assertEquals(
             expected = "https://example.com/",
             actual = config.baseUrl,
@@ -19,12 +21,14 @@ class ServerConfigTest {
     }
 
     @Test
-    fun `does not duplicate trailing slash`() {
+    fun `keeps an existing trailing slash on the base URL`() {
+        // Act
         val config = ServerConfig.create(
             baseUrl = "https://example.com/",
             accessToken = "token",
         )
 
+        // Assert
         assertEquals(
             expected = "https://example.com/",
             actual = config.baseUrl,

@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     `kotlin-dsl`
+    alias(libs.plugins.detekt)
 }
 
 group = "com.amahmouddm.scene.buildlogic"
@@ -17,11 +18,17 @@ kotlin {
     }
 }
 
+detekt {
+    config.setFrom("../config/detekt/detekt.yml")
+    buildUponDefaultConfig.set(true)
+}
+
 dependencies {
     compileOnly(libs.ksp.plugin)
     compileOnly(libs.android.gradleApi)
     compileOnly(libs.kotlin.compose.plugin)
     compileOnly(libs.roborazzi.plugin)
+    compileOnly(libs.detekt.plugin)
 }
 
 tasks {
@@ -49,13 +56,21 @@ gradlePlugin {
             id = libs.plugins.scene.kotlin.jvm.get().pluginId
             implementationClass = "KotlinJvmConventionPlugin"
         }
-        register("androidCompose") {
-            id = libs.plugins.scene.android.compose.get().pluginId
-            implementationClass = "AndroidComposeConventionPlugin"
+        register("androidComposeRuntime") {
+            id = libs.plugins.scene.android.compose.runtime.get().pluginId
+            implementationClass = "AndroidComposeRuntimeConventionPlugin"
+        }
+        register("androidComposeUi") {
+            id = libs.plugins.scene.android.compose.ui.get().pluginId
+            implementationClass = "AndroidComposeUiConventionPlugin"
         }
         register("androidFeature") {
             id = libs.plugins.scene.android.feature.get().pluginId
             implementationClass = "AndroidFeatureConventionPlugin"
+        }
+        register("androidTestRobolectric") {
+            id = libs.plugins.scene.android.test.robolectric.get().pluginId
+            implementationClass = "AndroidTestRobolectricConventionPlugin"
         }
     }
 }

@@ -1,14 +1,44 @@
 package com.amahmouddm.scene.ui
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldValue
+import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
+import com.amahmouddm.scene.R
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
+import com.amahmouddm.scene.core.navigation.Navigator
+import com.amahmouddm.scene.core.navigation.rememberNavigationState
+import com.amahmouddm.scene.core.navigation.toDecoratedEntries
+import kotlinx.serialization.Serializable
 
 @Composable
 internal fun SApp(
@@ -18,15 +48,262 @@ internal fun SApp(
         Surface(
             color = MaterialTheme.colorScheme.background,
             modifier = modifier
-                .fillMaxSize()
+                .fillMaxSize(),
         ) {
-            Text(
-                "scene",
-                fontSize = 40.sp,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .wrapContentSize()
+            val navigationState = rememberNavigationState(
+                startRoute = HomeNavKey,
+                topLevelRoutes = topLevelDestinations
+                    .map { it.route }
+                    .toSet(),
             )
+
+            val navigator = remember(navigationState) {
+                Navigator(navigationState)
+            }
+
+            val entryProvider = remember(navigator) {
+                entryProvider {
+                    entry<HomeNavKey> {
+                        PlaceholderScreen(
+                            title = "Home",
+                            onItemClick = { id ->
+                                navigator.navigate(DetailsNavKey(id, "Home"))
+                            },
+                        )
+                    }
+
+                    entry<FavouritesNavKey> {
+                        PlaceholderScreen(
+                            title = "Favourites",
+                            onItemClick = { id ->
+                                navigator.navigate(DetailsNavKey(id, "Favourites"))
+                            },
+                        )
+                    }
+
+                    entry<DetailsNavKey> { route ->
+                        PlaceholderDetailsScreen(
+                            id = route.id,
+                            source = route.source,
+                            onBack = navigator::goBack,
+                        )
+                    }
+                }
+            }
+
+            SAppScaffold(
+                selectedRoute = navigationState.topLevelRoute,
+                showNavigation = navigationState.currentRoute == navigationState.topLevelRoute,
+                onNavigate = navigator::navigate,
+            ) {
+                NavDisplay(
+                    entries = navigationState.toDecoratedEntries(entryProvider),
+                    onBack = navigator::goBack,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun SAppScaffold(
+    selectedRoute: NavKey,
+    showNavigation: Boolean,
+    onNavigate: (NavKey) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val scaffoldState = rememberNavigationSuiteScaffoldState(
+        initialValue = if (showNavigation) {
+            NavigationSuiteScaffoldValue.Visible
+        } else {
+            NavigationSuiteScaffoldValue.Hidden
+        },
+    )
+
+    LaunchedEffect(showNavigation) {
+        if (showNavigation) {
+            scaffoldState.show()
+        } else {
+            scaffoldState.hide()
+        }
+    }
+
+    NavigationSuiteScaffold(
+        state = scaffoldState,
+        navigationItems = {
+            topLevelDestinations.forEach { destination ->
+                NavigationSuiteItem(
+                    selected = selectedRoute == destination.route,
+                    onClick = {
+                        onNavigate(destination.route)
+                    },
+                    icon = {
+                        Icon(
+                            painter = painterResource(destination.icon),
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    },
+                    label = {
+                        Text(destination.label)
+                    },
+                )
+            }
+        },
+        modifier = Modifier.fillMaxSize(),
+        content = content,
+    )
+}
+
+private data class TopLevelDestination(
+    val route: NavKey,
+    val label: String,
+    @DrawableRes
+    val icon: Int,
+)
+
+private val topLevelDestinations = listOf(
+    TopLevelDestination(
+        route = HomeNavKey,
+        label = "Home",
+        icon = R.drawable.ic_launcher_foreground,
+    ),
+    TopLevelDestination(
+        route = FavouritesNavKey,
+        label = "Favourites",
+        icon = R.drawable.ic_launcher_foreground,
+    ),
+)
+
+@Serializable
+internal data object HomeNavKey : NavKey
+
+@Serializable
+internal data object FavouritesNavKey : NavKey
+
+@Serializable
+internal data class DetailsNavKey(
+    val id: Int,
+    val source: String,
+) : NavKey
+
+@Composable
+private fun PlaceholderScreen(
+    title: String,
+    onItemClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .wrapContentSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = title,
+            fontSize = 40.sp,
+        )
+
+        Button(onClick = { onItemClick(1) }) {
+            Text("Open item 1")
+        }
+
+        Button(onClick = { onItemClick(2) }) {
+            Text("Open item 2")
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderDetailsScreen(
+    id: Int,
+    source: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var text by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .wrapContentSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = "Details $id",
+            fontSize = 40.sp,
+        )
+
+        Text("Opened from $source")
+
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            label = { Text("Test state retention") },
+        )
+
+        Button(onClick = onBack) {
+            Text("Go back")
+        }
+    }
+}
+
+@Preview(
+    name = "Compact bar",
+    widthDp = 400,
+    heightDp = 840,
+    uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
+)
+@Preview(
+    name = "Compact bar (200% font scale)",
+    widthDp = 400,
+    heightDp = 840,
+    fontScale = 2f,
+    uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
+)
+@Preview(
+    name = "Medium bar",
+    widthDp = 840,
+    heightDp = 400,
+    uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
+)
+@Preview(
+    name = "Navigation rail",
+    widthDp = 840,
+    heightDp = 900,
+    uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
+)
+@Composable
+private fun SAppPreview() {
+    AppTheme {
+        SApp()
+    }
+}
+
+@Preview(uiMode = AndroidUiModes.UI_MODE_NIGHT_YES)
+@Composable
+private fun PlaceholderScreenPreview() {
+    AppTheme {
+        PlaceholderScreen(
+            title = "Home",
+            onItemClick = {},
+        )
+    }
+}
+
+@Preview(uiMode = AndroidUiModes.UI_MODE_NIGHT_YES)
+@Composable
+private fun PlaceholderDetailsScreenPreview() {
+    AppTheme {
+        PlaceholderDetailsScreen(
+            id = 1,
+            source = "Home",
+            onBack = {},
+        )
     }
 }

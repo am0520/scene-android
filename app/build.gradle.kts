@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.scene.android.application)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -18,7 +19,7 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
@@ -28,4 +29,19 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(projects.core.designsystem)
+    implementation(projects.core.navigation)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.compose.material3.adaptiveNavigationSuite)
+
+    testImplementation(libs.androidx.window.testing)
+
+    // features api . placeholders
+
+    api(libs.androidx.navigation3.runtime)
+
+    implementation(libs.kotlinx.serialization.core)
+
+    // features impl . placeholders
+
+    //implementation(projects.core.navigation)
 }

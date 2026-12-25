@@ -31,14 +31,18 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Run Detekt
+        id: detekt
+        run: ./gradlew detekt :build-logic:detekt --continue
+
       - name: Run checks
-        run: ./gradlew check -Proborazzi.test.record=true
+        run: ./gradlew check -Proborazzi.test.verify=true
 
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug
 
       - name: Upload Roborazzi results
-        if: failure()
+        if: failure() && steps.detekt.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
           name: roborazzi-results

@@ -7,17 +7,19 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.HttpTimeoutCapability
 import io.ktor.client.request.get
 import io.ktor.http.HttpStatusCode
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 class HttpClientConfigTest {
 
     @Test
-    fun `client uses configured timeouts`() = runTest {
+    fun `requests use the configured client timeouts`() = runTest {
+        // Arrange
         val engine = MockEngine { request ->
+            // Assert
             val timeout = requireNotNull(
-                request.getCapabilityOrNull(HttpTimeoutCapability)
+                request.getCapabilityOrNull(HttpTimeoutCapability),
             )
 
             assertEquals(10_000L, timeout.connectTimeoutMillis)
@@ -35,11 +37,11 @@ class HttpClientConfigTest {
                 serverConfig = ServerConfig.create(
                     baseUrl = "",
                     accessToken = "",
-                )
+                ),
             )
         }
 
+        // Act
         client.get("https://example.com")
     }
-
 }

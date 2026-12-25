@@ -13,9 +13,9 @@ fun ComposeContentTestRule.captureScreenshot(
     val fileExtension = ".png"
 
     val folderPath = categories.joinToString("/")
-    val fileSegments = if (qualifiers.isEmpty()){
+    val fileSegments = if (qualifiers.isEmpty()) {
         categories
-    } else{
+    } else {
         categories + qualifiers.joinToString(qualifiersSeparator)
     }
     val fileName = fileSegments.joinToString(fileNameSeparator)

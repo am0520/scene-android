@@ -1,4 +1,5 @@
 plugins {
+    base
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.ksp) apply false
@@ -7,4 +8,9 @@ plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.roborazzi) apply false
+    alias(libs.plugins.detekt) apply false
+}
+
+tasks.check {
+    dependsOn(gradle.includedBuild("build-logic").task(":detekt"))
 }

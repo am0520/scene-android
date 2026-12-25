@@ -1,6 +1,7 @@
 package com.amahmouddm.scene
 
 import com.android.build.api.dsl.CommonExtension
+import dev.detekt.gradle.extensions.DetektExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
@@ -14,10 +15,10 @@ internal fun Project.configureKotlinAndroid(
     commonExtension: CommonExtension,
 ) {
     commonExtension.apply {
-        compileSdk = 37
+        compileSdk = COMPILE_SDK
 
         defaultConfig.apply {
-            minSdk = 31
+            minSdk = MIN_SDK
         }
 
         compileOptions.apply {
@@ -31,6 +32,8 @@ internal fun Project.configureKotlinAndroid(
             configureKotlinCompiler()
         }
     }
+
+    configureDetekt()
 }
 
 internal fun Project.configureKotlinJvm() {
@@ -43,6 +46,18 @@ internal fun Project.configureKotlinJvm() {
         compilerOptions {
             configureKotlinCompiler()
         }
+    }
+
+    configureDetekt()
+}
+
+private fun Project.configureDetekt() {
+    pluginManager.apply("dev.detekt")
+
+    val configFile = isolated.rootProject.projectDirectory.file("config/detekt/detekt.yml")
+    extensions.configure<DetektExtension> {
+        config.setFrom(configFile)
+        buildUponDefaultConfig.set(true)
     }
 }
 

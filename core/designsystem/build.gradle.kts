@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.scene.android.library)
-    alias(libs.plugins.scene.android.compose)
+    alias(libs.plugins.scene.android.compose.runtime)
 }
 
 android {
@@ -8,7 +8,9 @@ android {
 }
 
 dependencies {
-    api(libs.androidx.compose.material3)
+    api(platform(libs.androidx.compose.bom))
+    api(libs.androidx.compose.runtime)
 
+    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui.text.googleFonts)
 }

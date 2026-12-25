@@ -12,6 +12,10 @@ import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
+private const val CONNECT_TIMEOUT_MILLIS = 10_000L
+private const val SOCKET_TIMEOUT_MILLIS = 15_000L
+private const val REQUEST_TIMEOUT_MILLIS = 15_000L
+
 fun HttpClientConfig<*>.configureNetworkClient(
     serverConfig: ServerConfig,
 ) {
@@ -27,9 +31,9 @@ fun HttpClientConfig<*>.configureNetworkClient(
     }
 
     install(HttpTimeout) {
-        connectTimeoutMillis = 10_000
-        socketTimeoutMillis = 15_000
-        requestTimeoutMillis = 15_000
+        connectTimeoutMillis = CONNECT_TIMEOUT_MILLIS
+        socketTimeoutMillis = SOCKET_TIMEOUT_MILLIS
+        requestTimeoutMillis = REQUEST_TIMEOUT_MILLIS
     }
 
     defaultRequest {

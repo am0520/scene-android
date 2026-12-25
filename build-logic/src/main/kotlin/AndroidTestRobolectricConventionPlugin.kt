@@ -1,24 +1,37 @@
-package com.amahmouddm.scene
-
+import com.amahmouddm.scene.libs
+import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.CommonExtension
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import io.github.takahirom.roborazzi.RoborazziExtension
+import com.android.build.api.dsl.LibraryExtension
+import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.invoke
 
-internal fun Project.configureAndroidFeature(
+internal abstract class AndroidTestRobolectricConventionPlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        with(target) {
+            pluginManager.withPlugin("com.android.application") {
+                configureRobolectric(
+                    extensions.getByType<ApplicationExtension>(),
+                )
+            }
+
+            pluginManager.withPlugin("com.android.library") {
+                configureRobolectric(
+                    extensions.getByType<LibraryExtension>(),
+                )
+            }
+        }
+    }
+}
+
+private fun Project.configureRobolectric(
     commonExtension: CommonExtension,
 ) {
-    pluginManager.apply("scene.android.compose")
-    pluginManager.apply("scene.hilt")
-    pluginManager.apply("io.github.takahirom.roborazzi")
-
     commonExtension.apply {
         testOptions.unitTests {
             isIncludeAndroidResources = true
-            isReturnDefaultValues = true
 
             all {
                 it.jvmArgs(
@@ -32,10 +45,7 @@ internal fun Project.configureAndroidFeature(
                     "--add-opens=java.desktop/java.awt.font=ALL-UNNAMED",
                     "--add-opens=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
                 )
-
-                it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
             }
-
         }
 
         sourceSets {
@@ -45,16 +55,7 @@ internal fun Project.configureAndroidFeature(
         }
     }
 
-    extensions.configure<RoborazziExtension> {
-        outputDir.set(layout.projectDirectory.dir("src/test/screenshots"))
-
-        @OptIn(ExperimentalRoborazziApi::class)
-        separateOutputDirs.set(true)
-    }
-
     dependencies {
         "testImplementation"(libs.findLibrary("robolectric").get())
-        "testImplementation"(libs.findLibrary("androidx.espresso").get())
-        "testImplementation"(project(":core:screenshot-testing"))
     }
 }
