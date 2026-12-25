@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -141,6 +142,7 @@ private fun SAppScaffold(
                         Icon(
                             painter = painterResource(destination.icon),
                             contentDescription = null,
+                            modifier = Modifier.size(24.dp),
                         )
                     },
                     label = {
