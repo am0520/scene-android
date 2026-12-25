@@ -253,7 +253,24 @@ private fun PlaceholderDetailsScreen(
     }
 }
 
-@Preview(uiMode = AndroidUiModes.UI_MODE_NIGHT_YES)
+@Preview(
+    name = "Compact bar",
+    widthDp = 400,
+    heightDp = 840,
+    uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
+)
+@Preview(
+    name = "Medium bar",
+    widthDp = 840,
+    heightDp = 400,
+    uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
+)
+@Preview(
+    name = "Navigation rail",
+    widthDp = 840,
+    heightDp = 900,
+    uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun SAppPreview() {
     AppTheme {
