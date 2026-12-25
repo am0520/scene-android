@@ -102,7 +102,7 @@ class NavigationComponentTest {
         // Assert
         favouritesItem.assertIsDisplayed().assertIsSelected()
         composeTestRule.captureScreenshot(
-            categories = listOf("container", "navigation"),
+            categories = listOf(javaClass.simpleName.removeSuffix("Test")),
             qualifiers = listOf(layout, "favourites"),
         )
     }
