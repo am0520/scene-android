@@ -1,3 +1,4 @@
+import com.amahmouddm.scene.TARGET_SDK
 import com.amahmouddm.scene.configureKotlinAndroid
 import com.amahmouddm.scene.configureKotlinTesting
 import com.amahmouddm.scene.libs
@@ -15,7 +16,7 @@ internal abstract class AndroidLibraryConventionPlugin : Plugin<Project> {
             extensions.configure<LibraryExtension> {
                 configureKotlinAndroid(this)
 
-                testOptions.targetSdk = 37
+                testOptions.targetSdk = TARGET_SDK
                 defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
                 resourcePrefix = path.removePrefix(":").replace(":", "_").lowercase() + "_"

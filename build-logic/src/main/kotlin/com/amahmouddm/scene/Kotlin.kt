@@ -15,10 +15,10 @@ internal fun Project.configureKotlinAndroid(
     commonExtension: CommonExtension,
 ) {
     commonExtension.apply {
-        compileSdk = 37
+        compileSdk = COMPILE_SDK
 
         defaultConfig.apply {
-            minSdk = 31
+            minSdk = MIN_SDK
         }
 
         compileOptions.apply {
