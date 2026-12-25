@@ -18,11 +18,17 @@ kotlin {
     }
 }
 
+detekt {
+    config.setFrom("../config/detekt/detekt.yml")
+    buildUponDefaultConfig.set(true)
+}
+
 dependencies {
     compileOnly(libs.ksp.plugin)
     compileOnly(libs.android.gradleApi)
     compileOnly(libs.kotlin.compose.plugin)
     compileOnly(libs.roborazzi.plugin)
+    compileOnly(libs.detekt.plugin)
 }
 
 tasks {
