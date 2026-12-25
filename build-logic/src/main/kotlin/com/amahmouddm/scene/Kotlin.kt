@@ -31,6 +31,8 @@ internal fun Project.configureKotlinAndroid(
             configureKotlinCompiler()
         }
     }
+
+    configureDetekt()
 }
 
 internal fun Project.configureKotlinJvm() {
@@ -44,6 +46,12 @@ internal fun Project.configureKotlinJvm() {
             configureKotlinCompiler()
         }
     }
+
+    configureDetekt()
+}
+
+private fun Project.configureDetekt() {
+    pluginManager.apply("dev.detekt")
 }
 
 private fun KotlinJvmCompilerOptions.configureKotlinCompiler() {
