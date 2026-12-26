@@ -1,6 +1,5 @@
 <resources>
-    <string name="feature_discover_impl_title">Scene</string>
-    <string name="feature_discover_impl_about">About Scene</string>
+    <string name="feature_discover_impl_about">About %1$s</string>
     <string name="feature_discover_impl_trending">Trending This Week</string>
     <string name="feature_discover_impl_now_playing">Now Playing</string>
     <string name="feature_discover_impl_top_rated">Top Rated</string>

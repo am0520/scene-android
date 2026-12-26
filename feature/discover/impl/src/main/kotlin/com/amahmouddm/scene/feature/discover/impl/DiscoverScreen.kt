@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 
 @Composable
 internal fun DiscoverScreen(
@@ -39,14 +40,16 @@ internal fun DiscoverScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
+            val appName = stringResource(DesignSystemR.string.core_designsystem_app_name)
             TopAppBar(
-                title = { Text(stringResource(R.string.feature_discover_impl_title)) },
+                title = { Text(appName) },
                 actions = {
                     IconButton(onClick = { onAction(DiscoverAction.About) }) {
                         Icon(
                             painter = painterResource(R.drawable.feature_discover_impl_info),
                             contentDescription = stringResource(
                                 R.string.feature_discover_impl_about,
+                                appName,
                             ),
                         )
                     }
