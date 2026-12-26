@@ -25,8 +25,9 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+private const val RAIL_WINDOW = "w840dp-h900dp-port-mdpi"
+
 @RunWith(AndroidJUnit4::class)
-@Config(qualifiers = "w840dp-h900dp-port-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NavigationComponentTest {
     // Install the window tracker before the activity starts collecting posture changes.
@@ -40,20 +41,20 @@ class NavigationComponentTest {
     private val favourites = isSelectable() and hasText("Favourites")
 
     @Test
-    @Config(qualifiers = "w400dp-h840dp-port-mdpi")
     fun `compact width shows the compact bar`() {
         // Assert
         assertBar(compact = true)
     }
 
     @Test
-    @Config(qualifiers = "w840dp-h400dp-land-mdpi")
+    @Config(qualifiers = "+land")
     fun `compact height alone shows the medium bar`() {
         // Assert
         assertBar(compact = false)
     }
 
     @Test
+    @Config(qualifiers = RAIL_WINDOW)
     fun `tabletop mode replaces the rail with the medium bar`() {
         // Arrange
         assertRail()
@@ -66,6 +67,7 @@ class NavigationComponentTest {
     }
 
     @Test
+    @Config(qualifiers = RAIL_WINDOW)
     fun `leaving tabletop mode restores the rail with Favourites still selected`() {
         // Arrange
         setHorizontalFold(State.HALF_OPENED)
@@ -81,12 +83,12 @@ class NavigationComponentTest {
     }
 
     @Test
-    @Config(qualifiers = "w400dp-h840dp-port-mdpi")
     fun `compact bar with Favourites selected screenshot`() {
         captureFavourites("compact-bar")
     }
 
     @Test
+    @Config(qualifiers = RAIL_WINDOW)
     fun `navigation rail with Favourites selected screenshot`() {
         captureFavourites("rail")
     }

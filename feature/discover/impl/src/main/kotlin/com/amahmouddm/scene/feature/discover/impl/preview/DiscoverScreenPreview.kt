@@ -1,14 +1,20 @@
-package com.amahmouddm.scene.feature.discover.impl
+package com.amahmouddm.scene.feature.discover.impl.preview
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
+import com.amahmouddm.scene.feature.discover.impl.CategoryUiState
+import com.amahmouddm.scene.feature.discover.impl.DiscoverScreen
+import com.amahmouddm.scene.feature.discover.impl.DiscoverUiState
+import com.amahmouddm.scene.feature.discover.impl.MovieCategory
+import com.amahmouddm.scene.feature.discover.impl.sampleDiscoverState
+import com.amahmouddm.scene.feature.discover.impl.sampleMovies
 
 @Preview(
     name = "Discover",
-    widthDp = 400,
-    heightDp = 840,
+    widthDp = 411,
+    heightDp = 891,
     uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
 )
 @Composable
@@ -18,8 +24,8 @@ private fun DiscoverPreview() {
 
 @Preview(
     name = "Discover partial results",
-    widthDp = 400,
-    heightDp = 840,
+    widthDp = 411,
+    heightDp = 891,
     uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
 )
 @Composable
@@ -37,8 +43,8 @@ private fun PartialResultsPreview() {
 
 @Preview(
     name = "Discover empty",
-    widthDp = 400,
-    heightDp = 840,
+    widthDp = 411,
+    heightDp = 891,
     uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
 )
 @Composable
@@ -54,8 +60,8 @@ private fun EmptyPreview() {
 
 @Preview(
     name = "Discover offline",
-    widthDp = 400,
-    heightDp = 840,
+    widthDp = 411,
+    heightDp = 891,
     uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
 )
 @Composable
