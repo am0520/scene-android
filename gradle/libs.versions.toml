@@ -4,6 +4,7 @@ kotlinxCoroutines = "1.11.0"
 kotlinxSerialization = "1.11.0"
 junit = "4.13.2"
 ktor = "3.6.0"
+coil = "3.7.0"
 ksp = "2.3.11"
 hilt = "2.60.1"
 androidGradlePlugin = "9.4.1"
@@ -42,6 +43,8 @@ ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp" }
 ktor-client-contentNegotiation = { group = "io.ktor", name = "ktor-client-content-negotiation" }
 ktor-serialization-kotlinxJson = { group = "io.ktor", name = "ktor-serialization-kotlinx-json" }
 ktor-client-mock = { group = "io.ktor", name = "ktor-client-mock" }
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 hilt-core = { group = "com.google.dagger", name = "hilt-core", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
