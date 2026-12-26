@@ -1,0 +1,81 @@
+package com.amahmouddm.scene.feature.discover.impl
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.amahmouddm.scene.core.designsystem.theme.AppTheme
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class MovieItemTest {
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    @Test
+    fun `a missing poster leaves the movie selectable`() {
+        // Arrange
+        var selected = false
+        val movie = DiscoverMovie(
+            id = 1,
+            title = "Night Train",
+        )
+        composeTestRule.setContent {
+            AppTheme {
+                MovieItem(
+                    movie = movie,
+                    onClick = { selected = true },
+                )
+            }
+        }
+
+        // Act
+        composeTestRule.onNodeWithText("Night Train").performClick()
+
+        // Assert
+        assertTrue(selected)
+    }
+
+    @Test
+    fun `a missing title falls back to the original`() {
+        // Arrange
+        val movie = DiscoverMovie(
+            id = 1,
+            title = " ",
+            originalTitle = "Treno di notte",
+        )
+
+        // Act
+        showMovie(movie)
+
+        // Assert
+        composeTestRule.onNodeWithText("Treno di notte").assertIsDisplayed()
+    }
+
+    @Test
+    fun `shows Untitled if both titles are missing`() {
+        // Arrange
+        val movie = DiscoverMovie(id = 1)
+
+        // Act
+        showMovie(movie)
+
+        // Assert
+        composeTestRule.onNodeWithText("Untitled").assertIsDisplayed()
+    }
+
+    private fun showMovie(movie: DiscoverMovie) {
+        composeTestRule.setContent {
+            AppTheme {
+                MovieItem(
+                    movie = movie,
+                    onClick = {},
+                )
+            }
+        }
+    }
+}
