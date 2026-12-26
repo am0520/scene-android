@@ -36,7 +36,7 @@ class NavigationComponentTest {
     @get:Rule(order = 1)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
-    private val home = isSelectable() and hasText("Home")
+    private val discover = isSelectable() and hasText("Discover")
     private val favourites = isSelectable() and hasText("Favourites")
 
     @Test
@@ -126,7 +126,7 @@ class NavigationComponentTest {
             .boundsInRoot
 
     private fun assertBar(compact: Boolean) {
-        val first = itemBounds(home)
+        val first = itemBounds(discover)
         val second = itemBounds(favourites)
         val window = composeTestRule.onRoot().fetchSemanticsNode().boundsInRoot
         assertTrue("Expected a bottom bar", first.top > window.center.y)
@@ -151,7 +151,7 @@ class NavigationComponentTest {
     }
 
     private fun assertRail() {
-        val first = itemBounds(home)
+        val first = itemBounds(discover)
         val second = itemBounds(favourites)
         val window = composeTestRule.onRoot().fetchSemanticsNode().boundsInRoot
         assertTrue("Expected a leading rail", first.right < window.center.x)

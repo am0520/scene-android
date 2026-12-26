@@ -8,6 +8,7 @@ import androidx.compose.ui.test.isNotSelected
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -22,13 +23,20 @@ class SAppNavigationTest {
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test
+    fun `starts on Discover with movie categories`() {
+        // Assert
+        assertDiscover()
+        composeTestRule.onAllNodesWithText("Night Train")[0].assertIsDisplayed()
+    }
+
+    @Test
     fun `only top-level screens show the navigation component`() {
         // Arrange
         composeTestRule.onNode(isSelected()).assertIsDisplayed()
         composeTestRule.onNode(isNotSelected()).assertIsDisplayed()
 
         // Act
-        composeTestRule.onNodeWithText("Open item 1").performClick()
+        composeTestRule.onAllNodesWithText("Night Train")[0].performClick()
 
         // Assert
         composeTestRule.onNodeWithText("Details 1").assertIsDisplayed()
@@ -44,16 +52,16 @@ class SAppNavigationTest {
     }
 
     @Test
-    fun `system Back from Details restores the Home tab`() {
+    fun `system Back from Details restores the Discover tab`() {
         // Arrange
-        composeTestRule.onNodeWithText("Open item 1").performClick()
-        composeTestRule.onNodeWithText("Opened from Home").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Night Train")[0].performClick()
+        composeTestRule.onNodeWithText("Opened from Discover").assertIsDisplayed()
 
         // Act
         pressSystemBack()
 
         // Assert
-        assertSelectedRoot("Home")
+        assertDiscover()
     }
 
     @Test
@@ -73,16 +81,15 @@ class SAppNavigationTest {
     @Test
     fun `Back from the second root returns to the start`() {
         // Arrange
-        composeTestRule.onAllNodes(isSelectable())[0].assertIsSelected()
-        composeTestRule.onAllNodes(isSelectable())[1].performClick()
-        composeTestRule.onAllNodes(isSelectable())[1].assertIsSelected()
+        assertDiscover()
+        composeTestRule.onNode(isSelectable() and hasText("Favourites")).performClick()
+        assertSelectedRoot("Favourites")
 
         // Act
         pressSystemBack()
 
         // Assert
-        composeTestRule.onAllNodes(isSelectable())[0].assertIsSelected()
-        composeTestRule.onNodeWithText("Open item 1").assertIsDisplayed()
+        assertDiscover()
     }
 
     private fun pressSystemBack() {
@@ -91,8 +98,12 @@ class SAppNavigationTest {
         }
     }
 
-    private fun assertSelectedRoot(label: String) {
-        composeTestRule.onNode(hasText(label) and !isSelectable()).assertIsDisplayed()
+    private fun assertDiscover() {
+        assertSelectedRoot("Discover", content = "Trending This Week")
+    }
+
+    private fun assertSelectedRoot(label: String, content: String = label) {
+        composeTestRule.onNode(hasText(content) and !isSelectable()).assertIsDisplayed()
         composeTestRule.onNode(hasText(label) and isSelectable())
             .assertIsDisplayed()
             .assertIsSelected()
