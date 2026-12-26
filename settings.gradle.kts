@@ -35,6 +35,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":app")
 
+include(":feature:discover:api")
 include(":feature:discover:impl")
 
 include(":core:testing")

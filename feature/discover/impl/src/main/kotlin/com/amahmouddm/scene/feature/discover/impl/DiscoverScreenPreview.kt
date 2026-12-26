@@ -13,11 +13,7 @@ import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 )
 @Composable
 private fun DiscoverPreview() {
-    val categories = MovieCategory.entries.associateWith { category ->
-        val movies = previewMovies.drop(category.ordinal) + previewMovies.take(category.ordinal)
-        CategoryUiState.Content(movies)
-    }
-    PreviewContent(DiscoverUiState(categories))
+    PreviewContent(sampleDiscoverState)
 }
 
 @Preview(
@@ -31,7 +27,7 @@ private fun PartialResultsPreview() {
     PreviewContent(
         DiscoverUiState(
             categories = mapOf(
-                MovieCategory.TRENDING_THIS_WEEK to CategoryUiState.Content(previewMovies),
+                MovieCategory.TRENDING_THIS_WEEK to CategoryUiState.Content(sampleMovies),
                 MovieCategory.NOW_PLAYING to CategoryUiState.Error(),
                 MovieCategory.TOP_RATED to CategoryUiState.Loading,
             ),
@@ -81,22 +77,4 @@ private fun PreviewContent(state: DiscoverUiState) {
             onAction = {},
         )
     }
-}
-
-private val previewMovies = listOf(
-    "Night Train",
-    "Under a Paper Moon",
-    "Red Horizon",
-    "Northbound",
-    "West of Here",
-    "Off Season",
-    "A Quiet Signal",
-    "Faded Light",
-    "Last Call",
-).mapIndexed { index, title ->
-    DiscoverMovie(
-        id = index + 1,
-        title = title,
-        year = "2026",
-    )
 }

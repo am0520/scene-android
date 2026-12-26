@@ -16,4 +16,7 @@
     <string name="feature_discover_impl_category_error">Couldn’t load %1$s.</string>
     <string name="feature_discover_impl_retry">Retry</string>
     <string name="feature_discover_impl_refresh">Refresh</string>
+    <string name="feature_discover_impl_sample_notice">
+        Only movie details are available with sample data.
+    </string>
 </resources>

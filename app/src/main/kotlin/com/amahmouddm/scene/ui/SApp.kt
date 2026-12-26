@@ -1,6 +1,7 @@
 package com.amahmouddm.scene.ui
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -38,7 +40,10 @@ import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.navigation.Navigator
 import com.amahmouddm.scene.core.navigation.rememberNavigationState
 import com.amahmouddm.scene.core.navigation.toDecoratedEntries
+import com.amahmouddm.scene.feature.discover.api.DiscoverNavKey
+import com.amahmouddm.scene.feature.discover.impl.DiscoverRoute
 import kotlinx.serialization.Serializable
+import com.amahmouddm.scene.feature.discover.api.R as DiscoverR
 
 @Composable
 internal fun SApp(
@@ -51,7 +56,7 @@ internal fun SApp(
                 .fillMaxSize(),
         ) {
             val navigationState = rememberNavigationState(
-                startRoute = HomeNavKey,
+                startRoute = DiscoverNavKey,
                 topLevelRoutes = topLevelDestinations
                     .map { it.route }
                     .toSet(),
@@ -63,20 +68,21 @@ internal fun SApp(
 
             val entryProvider = remember(navigator) {
                 entryProvider {
-                    entry<HomeNavKey> {
-                        PlaceholderScreen(
-                            title = "Home",
-                            onItemClick = { id ->
-                                navigator.navigate(DetailsNavKey(id, "Home"))
+                    entry<DiscoverNavKey> {
+                        val source = stringResource(DiscoverR.string.feature_discover_api_title)
+                        DiscoverRoute(
+                            onMovieClick = { id ->
+                                navigator.navigate(DetailsNavKey(id, source))
                             },
                         )
                     }
 
                     entry<FavouritesNavKey> {
+                        val source = stringResource(R.string.favourites)
                         PlaceholderScreen(
-                            title = "Favourites",
+                            title = source,
                             onItemClick = { id ->
-                                navigator.navigate(DetailsNavKey(id, "Favourites"))
+                                navigator.navigate(DetailsNavKey(id, source))
                             },
                         )
                     }
@@ -146,7 +152,7 @@ private fun SAppScaffold(
                         )
                     },
                     label = {
-                        Text(destination.label)
+                        Text(stringResource(destination.label))
                     },
                 )
             }
@@ -158,26 +164,24 @@ private fun SAppScaffold(
 
 private data class TopLevelDestination(
     val route: NavKey,
-    val label: String,
+    @StringRes
+    val label: Int,
     @DrawableRes
     val icon: Int,
 )
 
 private val topLevelDestinations = listOf(
     TopLevelDestination(
-        route = HomeNavKey,
-        label = "Home",
-        icon = R.drawable.ic_launcher_foreground,
+        route = DiscoverNavKey,
+        label = DiscoverR.string.feature_discover_api_title,
+        icon = DiscoverR.drawable.feature_discover_api_explore,
     ),
     TopLevelDestination(
         route = FavouritesNavKey,
-        label = "Favourites",
+        label = R.string.favourites,
         icon = R.drawable.ic_launcher_foreground,
     ),
 )
-
-@Serializable
-internal data object HomeNavKey : NavKey
 
 @Serializable
 internal data object FavouritesNavKey : NavKey
@@ -290,7 +294,7 @@ private fun SAppPreview() {
 private fun PlaceholderScreenPreview() {
     AppTheme {
         PlaceholderScreen(
-            title = "Home",
+            title = stringResource(R.string.favourites),
             onItemClick = {},
         )
     }
@@ -302,7 +306,7 @@ private fun PlaceholderDetailsScreenPreview() {
     AppTheme {
         PlaceholderDetailsScreen(
             id = 1,
-            source = "Home",
+            source = stringResource(DiscoverR.string.feature_discover_api_title),
             onBack = {},
         )
     }
