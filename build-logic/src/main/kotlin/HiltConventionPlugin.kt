@@ -11,7 +11,7 @@ internal class HiltConventionPlugin : Plugin<Project> {
             dependencies {
                 "ksp"(libs.findLibrary("hilt.compiler").get())
 
-                // Hilt needs to read Kotlin 2.5 metadata from app dependencies.
+                // Keep Hilt's Kotlin metadata reader compatible with our dependencies.
                 constraints {
                     addProvider("ksp", libs.findLibrary("kotlin.metadata").get())
                 }
