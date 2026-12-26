@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +30,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DiscoverScreen(
     state: DiscoverUiState,
@@ -86,7 +84,7 @@ private fun DiscoverContent(
     onAction: (DiscoverAction) -> Unit,
 ) {
     val listState = rememberLazyListState()
-    // Keep each row's position while its category is loading or off screen.
+    // Keep each row's position while its category is loading or off-screen.
     val rowStates = MovieCategory.entries.associateWith { rememberLazyListState() }
     val visible = MovieCategory.entries.filterNot {
         val section = state[it]
