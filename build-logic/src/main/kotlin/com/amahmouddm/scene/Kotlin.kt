@@ -15,7 +15,11 @@ internal fun Project.configureKotlinAndroid(
     commonExtension: CommonExtension,
 ) {
     commonExtension.apply {
-        compileSdk = COMPILE_SDK
+        compileSdk {
+            version = release(COMPILE_SDK) {
+                minorApiLevel = COMPILE_SDK_MINOR
+            }
+        }
 
         defaultConfig.apply {
             minSdk = MIN_SDK
