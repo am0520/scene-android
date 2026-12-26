@@ -126,7 +126,7 @@ private fun LoadingSection(title: String) {
                 .padding(start = 16.dp)
                 .width(164.dp)
                 .height(24.dp)
-                .background(color, shape),
+                .background(color = color, shape = shape),
         )
 
         LazyRow(
@@ -139,7 +139,7 @@ private fun LoadingSection(title: String) {
                     modifier = Modifier
                         .width(movieWidth)
                         .aspectRatio(POSTER_RATIO)
-                        .background(color, shape),
+                        .background(color = color, shape = shape),
                 )
             }
         }

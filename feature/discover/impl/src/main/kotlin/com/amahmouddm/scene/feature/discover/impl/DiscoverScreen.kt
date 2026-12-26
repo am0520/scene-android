@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -63,7 +65,7 @@ internal fun DiscoverScreen(
                 .padding(padding)
                 .semantics {
                     customActions = listOf(
-                        CustomAccessibilityAction(refresh) {
+                        CustomAccessibilityAction(label = refresh) {
                             onAction(DiscoverAction.Refresh)
                             true
                         },
@@ -143,7 +145,9 @@ private fun DiscoverMessage(
     onClick: () -> Unit,
 ) {
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
         contentAlignment = Alignment.Center,
     ) {
         Column(
