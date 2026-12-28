@@ -24,13 +24,8 @@ internal sealed interface CategoryUiState {
     class Content(
         movies: List<DiscoverMovie>,
     ) : CategoryUiState {
-        val preview: List<DiscoverMovie>
-        val hasMore: Boolean
-
-        init {
-            preview = movies.take(PREVIEW_SIZE)
-            hasMore = movies.size > PREVIEW_SIZE
-        }
+        val preview = movies.take(PREVIEW_SIZE)
+        val hasMore = movies.size > PREVIEW_SIZE
     }
 }
 
