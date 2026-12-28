@@ -31,11 +31,19 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Cache Robolectric Android runtimes
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', '**/robolectric.properties') }}
+
       - name: Run Detekt
         id: detekt
         run: ./gradlew detekt :build-logic:detekt --continue
 
       - name: Run checks
+        env:
+          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2
         run: ./gradlew check -Proborazzi.test.verify=true
 
       - name: Build debug APK
