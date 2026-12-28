@@ -14,10 +14,16 @@ jobs:
     name: Record Roborazzi screenshots
 
     runs-on: ${{ vars.CI_RUNNER }}
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up JDK
         uses: actions/setup-java@v6

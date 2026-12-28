@@ -18,9 +18,14 @@ jobs:
     runs-on: ${{ vars.CI_RUNNER }}
     timeout-minutes: 20
 
+    permissions:
+      contents: read
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up JDK
         uses: actions/setup-java@v6
@@ -38,10 +43,10 @@ jobs:
           key: robolectric-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', '**/robolectric.properties') }}
 
       - name: Run Detekt
-        id: detekt
         run: ./gradlew detekt :build-logic:detekt --continue
 
       - name: Run checks
+        id: checks
         env:
           JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2
         run: ./gradlew check -Proborazzi.test.verify=true
@@ -50,7 +55,7 @@ jobs:
         run: ./gradlew :app:assembleDebug
 
       - name: Upload Roborazzi results
-        if: failure() && steps.detekt.outcome == 'success'
+        if: failure() && steps.checks.outcome == 'failure'
         uses: actions/upload-artifact@v7
         with:
           name: roborazzi-results
