@@ -26,7 +26,8 @@ jobs:
       contents: write
 
     steps:
-      - name: Validate recording run
+      # Require a successful run of Record Screenshot References for this branch and commit.
+      - name: Validate recording run against target branch and commit
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

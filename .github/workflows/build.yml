@@ -27,20 +27,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up JDK
-        uses: actions/setup-java@v6
+      - name: Set up Android CI
+        id: android-setup
+        uses: ./.github/actions/setup-android-ci
         with:
-          distribution: ${{ vars.JAVA_DISTRIBUTION }}
+          java-distribution: ${{ vars.JAVA_DISTRIBUTION }}
           java-version: ${{ vars.JAVA_VERSION }}
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
-
-      - name: Cache Robolectric Android runtimes
-        uses: actions/cache@v6
-        with:
-          path: ~/.m2/repository/org/robolectric/android-all-instrumented
-          key: robolectric-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', '**/robolectric.properties') }}
 
       - name: Run Detekt
         run: ./gradlew detekt :build-logic:detekt --continue
@@ -48,7 +40,7 @@ jobs:
       - name: Run checks
         id: checks
         env:
-          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2
+          JAVA_TOOL_OPTIONS: ${{ steps.android-setup.outputs.robolectric-java-options }}
         run: ./gradlew check -Proborazzi.test.verify=true
 
       - name: Build debug APK

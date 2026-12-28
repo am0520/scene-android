@@ -1,0 +1,38 @@
+name: Set up Android CI
+description: Set up the JDK, Gradle, and Robolectric runtime cache for Android CI.
+
+inputs:
+  java-distribution:
+    description: JDK distribution
+    required: true
+  java-version:
+    description: JDK version
+    required: true
+
+outputs:
+  robolectric-java-options:
+    description: JVM options for Robolectric's Maven Central download endpoint
+    value: ${{ steps.robolectric.outputs.java-options }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up JDK
+      uses: actions/setup-java@v6
+      with:
+        distribution: ${{ inputs.java-distribution }}
+        java-version: ${{ inputs.java-version }}
+
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v6
+
+    - name: Cache Robolectric Android runtimes
+      uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository/org/robolectric/android-all-instrumented
+        key: robolectric-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', '**/robolectric.properties') }}
+
+    - name: Configure Robolectric Maven endpoint
+      id: robolectric
+      shell: bash
+      run: echo 'java-options=-Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2' >> "$GITHUB_OUTPUT"
