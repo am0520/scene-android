@@ -1,7 +1,9 @@
 package com.amahmouddm.scene.feature.discover.impl
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -32,7 +34,9 @@ class MovieItemTest {
                 MovieItem(
                     movie = movie,
                     onClick = { selected = true },
-                    modifier = Modifier.testTag("movie"),
+                    modifier = Modifier
+                        .width(dimensionResource(R.dimen.feature_discover_impl_movie_width))
+                        .testTag("movie"),
                 )
             }
         }
@@ -73,12 +77,31 @@ class MovieItemTest {
         composeTestRule.onNodeWithText("Untitled").assertIsDisplayed()
     }
 
+    @Test
+    fun `a blank poster leaves the movie title visible`() {
+        // Arrange
+        val movie = DiscoverMovie(
+            id = 1,
+            title = "Night Train",
+            posterUrl = " ",
+        )
+
+        // Act
+        showMovie(movie)
+
+        // Assert
+        composeTestRule.onNodeWithText("Night Train").assertIsDisplayed()
+    }
+
     private fun showMovie(movie: DiscoverMovie) {
         composeTestRule.setContent {
             AppTheme {
                 MovieItem(
                     movie = movie,
                     onClick = {},
+                    modifier = Modifier.width(
+                        dimensionResource(R.dimen.feature_discover_impl_movie_width),
+                    ),
                 )
             }
         }

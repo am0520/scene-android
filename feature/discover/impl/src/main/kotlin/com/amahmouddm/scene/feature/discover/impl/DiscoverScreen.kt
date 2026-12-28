@@ -1,13 +1,13 @@
 package com.amahmouddm.scene.feature.discover.impl
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -23,13 +23,13 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 
 @Composable
@@ -90,56 +90,100 @@ private fun DiscoverContent(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
-    // Keep each row's position while its category is loading or off-screen.
+    // Retain per-category scroll state across row composition changes.
     val rowStates = MovieCategory.entries.associateWith { rememberLazyListState() }
-    val visible = MovieCategory.entries.filterNot {
+    val visibleCategories = MovieCategory.entries.filterNot {
         val section = state[it]
         section is CategoryUiState.Content && section.preview.isEmpty()
     }
 
     when {
-        visible.isEmpty() -> DiscoverMessage(
-            text = stringResource(R.string.feature_discover_impl_empty),
-            action = stringResource(R.string.feature_discover_impl_refresh),
-            onClick = { onAction(DiscoverAction.Refresh) },
+        visibleCategories.isEmpty() -> DiscoverEmpty(
+            onRefresh = { onAction(DiscoverAction.Refresh) },
             modifier = modifier,
         )
 
-        MovieCategory.entries.all { state[it] is CategoryUiState.Error } -> {
-            val offline = state.categories.values.any {
+        MovieCategory.entries.all { state[it] is CategoryUiState.Error } -> DiscoverError(
+            isOffline = state.categories.values.any {
                 it is CategoryUiState.Error && it.isOffline
-            }
-            DiscoverMessage(
-                text = stringResource(
-                    if (offline) {
-                        R.string.feature_discover_impl_offline
-                    } else {
-                        R.string.feature_discover_impl_error
-                    },
-                ),
-                action = stringResource(R.string.feature_discover_impl_retry),
-                onClick = { onAction(DiscoverAction.RetryAll) },
-                modifier = modifier,
-            )
-        }
+            },
+            onRetry = { onAction(DiscoverAction.RetryAll) },
+            modifier = modifier,
+        )
 
-        else -> LazyColumn(
-            state = listState,
-            modifier = modifier.fillMaxSize(),
-            contentPadding = PaddingValues(vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
-        ) {
-            items(
-                items = visible,
-                key = { it.name },
-            ) { category ->
-                CategorySection(
-                    category = category,
-                    state = state[category],
-                    rowState = rowStates.getValue(category),
-                    onAction = onAction,
-                )
-            }
+        else -> DiscoverSections(
+            categories = visibleCategories,
+            state = state,
+            listState = listState,
+            rowStates = rowStates,
+            onAction = onAction,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun DiscoverEmpty(
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DiscoverMessage(
+        text = stringResource(R.string.feature_discover_impl_empty),
+        action = stringResource(R.string.feature_discover_impl_refresh),
+        onClick = onRefresh,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun DiscoverError(
+    isOffline: Boolean,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DiscoverMessage(
+        text = stringResource(
+            if (isOffline) {
+                R.string.feature_discover_impl_offline
+            } else {
+                R.string.feature_discover_impl_error
+            },
+        ),
+        action = stringResource(R.string.feature_discover_impl_retry),
+        onClick = onRetry,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun DiscoverSections(
+    categories: List<MovieCategory>,
+    state: DiscoverUiState,
+    listState: LazyListState,
+    rowStates: Map<MovieCategory, LazyListState>,
+    onAction: (action: DiscoverAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        state = listState,
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            vertical = dimensionResource(R.dimen.feature_discover_impl_sections_vertical_padding),
+        ),
+        verticalArrangement = Arrangement.spacedBy(
+            dimensionResource(R.dimen.feature_discover_impl_section_spacing),
+        ),
+    ) {
+        items(
+            items = categories,
+            key = { it.name },
+        ) { category ->
+            CategorySection(
+                category = category,
+                state = state[category],
+                rowState = rowStates.getValue(category),
+                onAction = onAction,
+            )
         }
     }
 }
@@ -151,26 +195,34 @@ private fun DiscoverMessage(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    val horizontalPadding = dimensionResource(
+        DesignSystemR.dimen.core_designsystem_layout_horizontal_margin,
+    ) + dimensionResource(R.dimen.feature_discover_impl_message_extra_horizontal_padding)
+
+    Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        contentAlignment = Alignment.Center,
+            .verticalScroll(rememberScrollState())
+            .padding(
+                horizontal = horizontalPadding,
+                vertical = dimensionResource(
+                    R.dimen.feature_discover_impl_message_vertical_padding,
+                ),
+            ),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(
+            dimensionResource(R.dimen.feature_discover_impl_message_spacing),
+            Alignment.CenterVertically,
+        ),
     ) {
-        Column(
-            modifier = Modifier.padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-            )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+        )
 
-            Button(onClick = onClick) {
-                Text(action)
-            }
+        Button(onClick = onClick) {
+            Text(action)
         }
     }
 }
