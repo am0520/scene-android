@@ -30,13 +30,21 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(projects.core.designsystem)
     implementation(projects.core.navigation)
-    implementation(projects.feature.discover.api)
-    implementation(projects.feature.discover.impl)
-    implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.compose.material3.adaptiveNavigationSuite)
 
-    implementation(libs.kotlinx.serialization.core)
+    implementation(projects.feature.discover.api)
+    implementation(projects.feature.discover.impl)
 
     testImplementation(libs.androidx.window.testing)
+
+    // features api . placeholders
+
+    api(libs.androidx.navigation3.runtime)
+
+    implementation(libs.kotlinx.serialization.core)
+
+    // features impl . placeholders
+
+    //implementation(projects.core.navigation)
 }

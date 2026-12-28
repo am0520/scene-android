@@ -7,7 +7,6 @@ android {
 }
 
 dependencies {
-    @Suppress("AvoidDuplicateDependencies")
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.runtime)
 
