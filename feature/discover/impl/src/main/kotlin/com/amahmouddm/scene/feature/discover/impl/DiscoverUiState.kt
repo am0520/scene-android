@@ -28,9 +28,8 @@ internal sealed interface CategoryUiState {
         val hasMore: Boolean
 
         init {
-            val distinct = movies.distinctBy { it.id }
-            preview = distinct.take(PREVIEW_SIZE)
-            hasMore = distinct.size > PREVIEW_SIZE
+            preview = movies.take(PREVIEW_SIZE)
+            hasMore = movies.size > PREVIEW_SIZE
         }
     }
 }
