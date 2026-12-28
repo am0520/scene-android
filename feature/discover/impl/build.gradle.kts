@@ -9,6 +9,7 @@ android {
 dependencies {
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.runtime)
+    api(libs.androidx.compose.ui)
 
     implementation(projects.core.designsystem)
     implementation(libs.coil.compose)

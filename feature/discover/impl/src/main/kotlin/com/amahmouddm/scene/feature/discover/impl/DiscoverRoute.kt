@@ -2,11 +2,13 @@ package com.amahmouddm.scene.feature.discover.impl
 
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun DiscoverRoute(
-    onMovieClick: (Int) -> Unit,
+    onMovieClick: (movieId: Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
 
@@ -24,5 +26,6 @@ fun DiscoverRoute(
                 ).show()
             }
         },
+        modifier = modifier,
     )
 }

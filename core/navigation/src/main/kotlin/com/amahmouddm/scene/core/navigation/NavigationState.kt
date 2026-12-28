@@ -52,7 +52,7 @@ class NavigationState(
 
 @Composable
 fun NavigationState.toDecoratedEntries(
-    entryProvider: (NavKey) -> NavEntry<NavKey>,
+    entryProvider: (key: NavKey) -> NavEntry<NavKey>,
 ): List<NavEntry<NavKey>> {
     val decoratedEntries = backStacks.mapValues { (_, stack) ->
 

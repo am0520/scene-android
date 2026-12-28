@@ -27,9 +27,10 @@ import coil3.compose.AsyncImage
 internal fun MovieItem(
     movie: DiscoverMovie,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .width(movieWidth)
             .clickable(onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -56,9 +57,12 @@ internal fun MovieItem(
 }
 
 @Composable
-private fun Poster(url: String?) {
+private fun Poster(
+    url: String?,
+    modifier: Modifier = Modifier,
+) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .aspectRatio(POSTER_RATIO)
             .clip(MaterialTheme.shapes.medium)

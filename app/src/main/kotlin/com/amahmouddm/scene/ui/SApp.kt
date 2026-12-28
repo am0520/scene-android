@@ -116,7 +116,8 @@ internal fun SApp(
 private fun SAppScaffold(
     selectedRoute: NavKey,
     showNavigation: Boolean,
-    onNavigate: (NavKey) -> Unit,
+    onNavigate: (route: NavKey) -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val scaffoldState = rememberNavigationSuiteScaffoldState(
@@ -157,7 +158,7 @@ private fun SAppScaffold(
                 )
             }
         },
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         content = content,
     )
 }
@@ -195,7 +196,7 @@ internal data class DetailsNavKey(
 @Composable
 private fun PlaceholderScreen(
     title: String,
-    onItemClick: (Int) -> Unit,
+    onItemClick: (itemId: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(

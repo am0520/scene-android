@@ -1,7 +1,10 @@
 package com.amahmouddm.scene.feature.discover.impl
 
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -29,14 +32,16 @@ class MovieItemTest {
                 MovieItem(
                     movie = movie,
                     onClick = { selected = true },
+                    modifier = Modifier.testTag("movie"),
                 )
             }
         }
 
         // Act
-        composeTestRule.onNodeWithText("Night Train").performClick()
+        composeTestRule.onNodeWithTag("movie").performClick()
 
         // Assert
+        composeTestRule.onNodeWithText("Night Train").assertIsDisplayed()
         assertTrue(selected)
     }
 

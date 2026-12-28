@@ -34,7 +34,8 @@ internal fun CategorySection(
     category: MovieCategory,
     state: CategoryUiState,
     rowState: LazyListState,
-    onAction: (DiscoverAction) -> Unit,
+    onAction: (action: DiscoverAction) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val title = stringResource(
         when (category) {
@@ -45,14 +46,19 @@ internal fun CategorySection(
     )
 
     when (state) {
-        CategoryUiState.Loading -> LoadingSection(title)
+        CategoryUiState.Loading -> LoadingSection(
+            title = title,
+            modifier = modifier,
+        )
 
         is CategoryUiState.Error -> CategoryError(
             title = title,
             onRetry = { onAction(DiscoverAction.Retry(category)) },
+            modifier = modifier,
         )
 
         is CategoryUiState.Content -> Column(
+            modifier = modifier,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             CategoryHeader(
@@ -85,9 +91,10 @@ private fun CategoryHeader(
     title: String,
     hasMore: Boolean,
     onSeeAll: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -113,12 +120,15 @@ private fun CategoryHeader(
 }
 
 @Composable
-private fun LoadingSection(title: String) {
+private fun LoadingSection(
+    title: String,
+    modifier: Modifier = Modifier,
+) {
     val description = stringResource(R.string.feature_discover_impl_loading, title)
     val color = MaterialTheme.colorScheme.surfaceContainerHigh
     val shape = MaterialTheme.shapes.medium
     Column(
-        modifier = Modifier.semantics { contentDescription = description },
+        modifier = modifier.semantics { contentDescription = description },
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(
@@ -150,9 +160,10 @@ private fun LoadingSection(title: String) {
 private fun CategoryError(
     title: String,
     onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,7 +35,7 @@ import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 @Composable
 internal fun DiscoverScreen(
     state: DiscoverUiState,
-    onAction: (DiscoverAction) -> Unit,
+    onAction: (action: DiscoverAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -64,6 +65,7 @@ internal fun DiscoverScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .consumeWindowInsets(padding)
                 .semantics {
                     customActions = listOf(
                         CustomAccessibilityAction(label = refresh) {
@@ -84,7 +86,8 @@ internal fun DiscoverScreen(
 @Composable
 private fun DiscoverContent(
     state: DiscoverUiState,
-    onAction: (DiscoverAction) -> Unit,
+    onAction: (action: DiscoverAction) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
     // Keep each row's position while its category is loading or off-screen.
@@ -99,6 +102,7 @@ private fun DiscoverContent(
             text = stringResource(R.string.feature_discover_impl_empty),
             action = stringResource(R.string.feature_discover_impl_refresh),
             onClick = { onAction(DiscoverAction.Refresh) },
+            modifier = modifier,
         )
 
         MovieCategory.entries.all { state[it] is CategoryUiState.Error } -> {
@@ -115,12 +119,13 @@ private fun DiscoverContent(
                 ),
                 action = stringResource(R.string.feature_discover_impl_retry),
                 onClick = { onAction(DiscoverAction.RetryAll) },
+                modifier = modifier,
             )
         }
 
         else -> LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = modifier.fillMaxSize(),
             contentPadding = PaddingValues(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
@@ -144,9 +149,10 @@ private fun DiscoverMessage(
     text: String,
     action: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
         contentAlignment = Alignment.Center,
