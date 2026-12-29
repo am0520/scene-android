@@ -3,6 +3,7 @@ package com.amahmouddm.scene.feature.discover.impl
 internal data class DiscoverUiState(
     val categories: Map<MovieCategory, CategoryUiState> = emptyMap(),
     val isRefreshing: Boolean = false,
+    val failedRefreshCategories: Set<MovieCategory> = emptySet(),
 ) {
     operator fun get(category: MovieCategory): CategoryUiState =
         categories[category] ?: CategoryUiState.Loading
@@ -43,6 +44,8 @@ internal sealed interface DiscoverAction {
     data object About : DiscoverAction
     data object Refresh : DiscoverAction
     data object RetryAll : DiscoverAction
+    data object RetryRefresh : DiscoverAction
+    data object DismissRefreshError : DiscoverAction
     data class Retry(val category: MovieCategory) : DiscoverAction
     data class SeeAll(val category: MovieCategory) : DiscoverAction
     data class OpenMovie(val id: Int) : DiscoverAction
