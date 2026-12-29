@@ -25,10 +25,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
+import com.amahmouddm.scene.core.model.Movie
 
 @Composable
 internal fun MovieItem(
-    movie: DiscoverMovie,
+    movie: Movie,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

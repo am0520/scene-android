@@ -6,14 +6,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
-import com.amahmouddm.scene.data.movie.Movie
-import com.amahmouddm.scene.data.movie.MovieCategory
+import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.data.movie.sampleMovies
 import com.amahmouddm.scene.data.movie.sampleMoviesFor
 import com.amahmouddm.scene.feature.discover.impl.CategoryUiState
 import com.amahmouddm.scene.feature.discover.impl.DiscoverScreen
 import com.amahmouddm.scene.feature.discover.impl.DiscoverUiState
-import com.amahmouddm.scene.feature.discover.impl.toDiscoverMovie
 
 @Preview(
     name = "Discover",
@@ -37,14 +35,12 @@ internal class DiscoverPreviewParameterProvider : PreviewParameterProvider<Disco
     private val states = linkedMapOf(
         "Success" to DiscoverUiState(
             categories = MovieCategory.entries.associateWith { category ->
-                CategoryUiState.Content(sampleMoviesFor(category).map(Movie::toDiscoverMovie))
+                CategoryUiState.Content(sampleMoviesFor(category))
             },
         ),
         "Partial results" to DiscoverUiState(
             categories = mapOf(
-                MovieCategory.TRENDING_THIS_WEEK to CategoryUiState.Content(
-                    sampleMovies.map(Movie::toDiscoverMovie),
-                ),
+                MovieCategory.TRENDING_THIS_WEEK to CategoryUiState.Content(sampleMovies),
                 MovieCategory.NOW_PLAYING to CategoryUiState.Error(),
                 MovieCategory.TOP_RATED to CategoryUiState.Loading,
             ),

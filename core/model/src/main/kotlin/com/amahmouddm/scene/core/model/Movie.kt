@@ -1,4 +1,4 @@
-package com.amahmouddm.scene.data.movie
+package com.amahmouddm.scene.core.model
 
 data class Movie(
     val id: Int,

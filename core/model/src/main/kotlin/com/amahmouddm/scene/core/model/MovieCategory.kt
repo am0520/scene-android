@@ -1,4 +1,4 @@
-package com.amahmouddm.scene.data.movie
+package com.amahmouddm.scene.core.model
 
 enum class MovieCategory {
     TRENDING_THIS_WEEK,

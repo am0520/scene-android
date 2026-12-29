@@ -1,10 +1,8 @@
 package com.amahmouddm.scene.data.movie
 
 import com.amahmouddm.scene.core.common.result.Outcome
-import dagger.Binds
-import dagger.Module
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
+import com.amahmouddm.scene.core.model.Movie
+import com.amahmouddm.scene.core.model.MovieCategory
 import javax.inject.Inject
 
 interface MovieRepository {
@@ -22,14 +20,4 @@ internal class DefaultMovieRepository @Inject constructor(
     override suspend fun getMovies(
         category: MovieCategory,
     ): Outcome<List<Movie>, MovieLoadError> = dataSource.getMovies(category)
-}
-
-@Module
-@InstallIn(SingletonComponent::class)
-internal interface MovieRepositoryModule {
-    @Binds
-    fun bindMovieRepository(repository: DefaultMovieRepository): MovieRepository
-
-    @Binds
-    fun bindMovieDataSource(dataSource: SampleMovieDataSource): MovieDataSource
 }

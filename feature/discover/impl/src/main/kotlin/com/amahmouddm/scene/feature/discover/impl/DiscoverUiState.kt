@@ -1,6 +1,7 @@
 package com.amahmouddm.scene.feature.discover.impl
 
-import com.amahmouddm.scene.data.movie.MovieCategory
+import com.amahmouddm.scene.core.model.Movie
+import com.amahmouddm.scene.core.model.MovieCategory
 
 internal data class DiscoverUiState(
     val categories: Map<MovieCategory, CategoryUiState> = emptyMap(),
@@ -16,7 +17,7 @@ internal sealed interface CategoryUiState {
 
     data class Error(val isOffline: Boolean = false) : CategoryUiState
 
-    class Content(movies: List<DiscoverMovie>) : CategoryUiState {
+    class Content(movies: List<Movie>) : CategoryUiState {
         val preview = movies.take(PREVIEW_SIZE)
         val hasMore = movies.size > PREVIEW_SIZE
     }

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
+import com.amahmouddm.scene.core.model.Movie
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -25,7 +26,7 @@ class MovieItemTest {
     fun `a missing poster leaves the movie selectable`() {
         // Arrange
         var selected = false
-        val movie = DiscoverMovie(
+        val movie = Movie(
             id = 1,
             title = "Night Train",
         )
@@ -52,7 +53,7 @@ class MovieItemTest {
     @Test
     fun `a missing title falls back to the original`() {
         // Arrange
-        val movie = DiscoverMovie(
+        val movie = Movie(
             id = 1,
             title = " ",
             originalTitle = "Treno di notte",
@@ -68,7 +69,7 @@ class MovieItemTest {
     @Test
     fun `shows Untitled if both titles are missing`() {
         // Arrange
-        val movie = DiscoverMovie(id = 1)
+        val movie = Movie(id = 1)
 
         // Act
         showMovie(movie)
@@ -80,7 +81,7 @@ class MovieItemTest {
     @Test
     fun `a blank poster leaves the movie title visible`() {
         // Arrange
-        val movie = DiscoverMovie(
+        val movie = Movie(
             id = 1,
             title = "Night Train",
             posterUrl = " ",
@@ -93,7 +94,7 @@ class MovieItemTest {
         composeTestRule.onNodeWithText("Night Train").assertIsDisplayed()
     }
 
-    private fun showMovie(movie: DiscoverMovie) {
+    private fun showMovie(movie: Movie) {
         composeTestRule.setContent {
             AppTheme {
                 MovieItem(

@@ -1,11 +1,11 @@
 package com.amahmouddm.scene.feature.discover.impl
 
 import com.amahmouddm.scene.core.common.result.Outcome
-import com.amahmouddm.scene.data.movie.Movie
-import com.amahmouddm.scene.data.movie.MovieCategory
-import com.amahmouddm.scene.data.movie.MovieCategory.NOW_PLAYING
-import com.amahmouddm.scene.data.movie.MovieCategory.TOP_RATED
-import com.amahmouddm.scene.data.movie.MovieCategory.TRENDING_THIS_WEEK
+import com.amahmouddm.scene.core.model.Movie
+import com.amahmouddm.scene.core.model.MovieCategory
+import com.amahmouddm.scene.core.model.MovieCategory.NOW_PLAYING
+import com.amahmouddm.scene.core.model.MovieCategory.TOP_RATED
+import com.amahmouddm.scene.core.model.MovieCategory.TRENDING_THIS_WEEK
 import com.amahmouddm.scene.data.movie.MovieLoadError
 import com.amahmouddm.scene.data.movie.MovieRepository
 import kotlinx.coroutines.CompletableDeferred
@@ -169,7 +169,7 @@ class DiscoverViewModelTest {
     }
 
     private fun DiscoverViewModel.movieIds(category: MovieCategory): List<Int> =
-        (uiState.value[category] as CategoryUiState.Content).preview.map(DiscoverMovie::id)
+        (uiState.value[category] as CategoryUiState.Content).preview.map(Movie::id)
 
     private class FakeRepository : MovieRepository {
         val requests = mutableListOf<MovieCategory>()

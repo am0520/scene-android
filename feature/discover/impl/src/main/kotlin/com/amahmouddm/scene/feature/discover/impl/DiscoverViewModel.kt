@@ -3,8 +3,7 @@ package com.amahmouddm.scene.feature.discover.impl
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.amahmouddm.scene.core.common.result.Outcome
-import com.amahmouddm.scene.data.movie.Movie
-import com.amahmouddm.scene.data.movie.MovieCategory
+import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.data.movie.MovieLoadError
 import com.amahmouddm.scene.data.movie.MovieRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -89,13 +88,10 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
 
             mutableUiState.update { state ->
                 when (outcome) {
-                    is Outcome.Success -> {
-                        val movies = outcome.data.map(Movie::toDiscoverMovie)
-                        state.copy(
-                            categories = state.categories +
-                                (category to CategoryUiState.Content(movies)),
-                        )
-                    }
+                    is Outcome.Success -> state.copy(
+                        categories = state.categories +
+                            (category to CategoryUiState.Content(outcome.data)),
+                    )
 
                     is Outcome.Failure -> state.onLoadFailure(category, outcome.error, refreshing)
                 }

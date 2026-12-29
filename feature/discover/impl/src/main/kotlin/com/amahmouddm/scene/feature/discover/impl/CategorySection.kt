@@ -38,7 +38,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
-import com.amahmouddm.scene.data.movie.MovieCategory
+import com.amahmouddm.scene.core.model.Movie
+import com.amahmouddm.scene.core.model.MovieCategory
 
 internal const val POSTER_RATIO = 2f / 3f
 private const val SHIMMER_DURATION_MILLIS = 1500
@@ -137,7 +138,7 @@ private fun CategoryHeader(
 
 @Composable
 private fun MovieRow(
-    movies: List<DiscoverMovie>,
+    movies: List<Movie>,
     rowState: LazyListState,
     onMovieClick: (movieId: Int) -> Unit,
     contentPadding: PaddingValues,

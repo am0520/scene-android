@@ -39,7 +39,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
-import com.amahmouddm.scene.data.movie.MovieCategory
+import com.amahmouddm.scene.core.model.MovieCategory
 
 @Composable
 internal fun DiscoverScreen(

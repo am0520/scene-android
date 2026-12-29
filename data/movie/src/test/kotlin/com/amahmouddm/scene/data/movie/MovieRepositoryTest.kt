@@ -1,6 +1,8 @@
 package com.amahmouddm.scene.data.movie
 
 import com.amahmouddm.scene.core.common.result.Outcome
+import com.amahmouddm.scene.core.model.Movie
+import com.amahmouddm.scene.core.model.MovieCategory
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
