@@ -13,8 +13,19 @@ fun DiscoverRoute(
     onMovieClick: (movieId: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    DiscoverRouteContent(
+        onMovieClick = onMovieClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun DiscoverRouteContent(
+    onMovieClick: (movieId: Int) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DiscoverViewModel = hiltViewModel(),
+) {
     val context = LocalContext.current
-    val viewModel = hiltViewModel<DiscoverViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     DiscoverScreen(

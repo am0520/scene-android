@@ -9,12 +9,6 @@ internal data class DiscoverUiState(
         categories[category] ?: CategoryUiState.Loading
 }
 
-internal enum class MovieCategory {
-    TRENDING_THIS_WEEK,
-    NOW_PLAYING,
-    TOP_RATED,
-}
-
 internal sealed interface CategoryUiState {
     data object Loading : CategoryUiState
 
@@ -31,22 +25,3 @@ internal sealed interface CategoryUiState {
 }
 
 internal const val PREVIEW_SIZE = 8
-
-internal data class DiscoverMovie(
-    val id: Int,
-    val title: String? = null,
-    val originalTitle: String? = null,
-    val year: String? = null,
-    val posterUrl: String? = null,
-)
-
-internal sealed interface DiscoverAction {
-    data object About : DiscoverAction
-    data object Refresh : DiscoverAction
-    data object RetryAll : DiscoverAction
-    data object RetryRefresh : DiscoverAction
-    data object DismissRefreshError : DiscoverAction
-    data class Retry(val category: MovieCategory) : DiscoverAction
-    data class SeeAll(val category: MovieCategory) : DiscoverAction
-    data class OpenMovie(val id: Int) : DiscoverAction
-}
