@@ -12,13 +12,9 @@ internal data class DiscoverUiState(
 internal sealed interface CategoryUiState {
     data object Loading : CategoryUiState
 
-    data class Error(
-        val isOffline: Boolean = false,
-    ) : CategoryUiState
+    data class Error(val isOffline: Boolean = false) : CategoryUiState
 
-    class Content(
-        movies: List<DiscoverMovie>,
-    ) : CategoryUiState {
+    class Content(movies: List<DiscoverMovie>) : CategoryUiState {
         val preview = movies.take(PREVIEW_SIZE)
         val hasMore = movies.size > PREVIEW_SIZE
     }

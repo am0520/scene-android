@@ -14,8 +14,7 @@ import javax.inject.Singleton
  * Use this when the HTTP engine is provided by Hilt.
  */
 @Singleton
-class TestNetworkEngine @Inject constructor() :
-    HttpClientEngineFactory<MockEngineConfig> {
+class TestNetworkEngine @Inject constructor() : HttpClientEngineFactory<MockEngineConfig> {
     private val config = MockEngineConfig().apply {
         reuseHandlers = false
     }

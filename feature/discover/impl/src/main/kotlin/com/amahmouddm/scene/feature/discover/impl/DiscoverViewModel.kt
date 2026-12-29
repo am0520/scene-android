@@ -15,9 +15,8 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-internal class DiscoverViewModel @Inject constructor(
-    private val repository: DiscoverRepository,
-) : ViewModel() {
+internal class DiscoverViewModel @Inject constructor(private val repository: DiscoverRepository) :
+    ViewModel() {
     private val mutableUiState = MutableStateFlow(DiscoverUiState())
     val uiState = mutableUiState.asStateFlow()
 
