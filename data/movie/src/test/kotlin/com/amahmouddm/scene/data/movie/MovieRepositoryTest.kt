@@ -36,9 +36,8 @@ class MovieRepositoryTest {
         assertEquals(expected, outcome)
     }
 
-    private class FakeMovieDataSource(
-        private val outcome: Outcome<List<Movie>, MovieLoadError>,
-    ) : MovieDataSource {
+    private class FakeMovieDataSource(private val outcome: Outcome<List<Movie>, MovieLoadError>) :
+        MovieDataSource {
         var requestedCategory: MovieCategory? = null
             private set
 
