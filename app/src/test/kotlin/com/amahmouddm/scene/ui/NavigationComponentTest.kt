@@ -18,6 +18,9 @@ import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.amahmouddm.scene.MainActivity
 import com.amahmouddm.scene.core.screenshottesting.captureScreenshot
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -27,14 +30,19 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val RAIL_WINDOW = "w840dp-h900dp-port-mdpi"
 
+@HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
+@Config(application = HiltTestApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NavigationComponentTest {
-    // Install the window tracker before the activity starts collecting posture changes.
     @get:Rule(order = 0)
+    val hiltRule = HiltAndroidRule(this)
+
+    // Install the window tracker before the activity starts collecting posture changes.
+    @get:Rule(order = 1)
     val windowLayout = WindowLayoutInfoPublisherRule()
 
-    @get:Rule(order = 1)
+    @get:Rule(order = 2)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     private val discover = isSelectable() and hasText("Discover")

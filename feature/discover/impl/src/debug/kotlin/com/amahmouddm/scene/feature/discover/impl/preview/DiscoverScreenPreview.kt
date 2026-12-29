@@ -7,8 +7,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.model.MovieCategory
-import com.amahmouddm.scene.data.movie.sampleMovies
-import com.amahmouddm.scene.data.movie.sampleMoviesFor
+import com.amahmouddm.scene.core.sample.sampleMovies
+import com.amahmouddm.scene.core.sample.sampleMoviesFor
 import com.amahmouddm.scene.feature.discover.impl.CategoryUiState
 import com.amahmouddm.scene.feature.discover.impl.DiscoverScreen
 import com.amahmouddm.scene.feature.discover.impl.DiscoverUiState

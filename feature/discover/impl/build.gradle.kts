@@ -19,4 +19,7 @@ dependencies {
     implementation(libs.androidx.compose.animation.core)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+
+    debugImplementation(projects.core.sample)
+    testImplementation(projects.core.sample)
 }

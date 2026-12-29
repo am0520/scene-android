@@ -13,13 +13,22 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.amahmouddm.scene.MainActivity
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
+@HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
+@Config(application = HiltTestApplication::class)
 class SAppNavigationTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val hiltRule = HiltAndroidRule(this)
+
+    @get:Rule(order = 1)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test
@@ -36,6 +45,7 @@ class SAppNavigationTest {
         composeTestRule.onNode(isNotSelected()).assertIsDisplayed()
 
         // Act
+        waitForMovies()
         composeTestRule.onAllNodesWithText("Night Train")[0].performClick()
 
         // Assert
@@ -92,6 +102,12 @@ class SAppNavigationTest {
         assertDiscover()
     }
 
+    private fun waitForMovies() {
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            composeTestRule.onAllNodesWithText("Night Train").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     private fun pressSystemBack() {
         composeTestRule.activityRule.scenario.onActivity {
             it.onBackPressedDispatcher.onBackPressed()
@@ -99,6 +115,7 @@ class SAppNavigationTest {
     }
 
     private fun assertDiscover() {
+        waitForMovies()
         assertSelectedRoot("Discover", content = "Trending This Week")
     }
 

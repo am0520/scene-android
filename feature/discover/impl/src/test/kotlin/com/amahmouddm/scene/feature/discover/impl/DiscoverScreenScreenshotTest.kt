@@ -10,8 +10,8 @@ import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.model.MovieCategory.NOW_PLAYING
 import com.amahmouddm.scene.core.model.MovieCategory.TOP_RATED
 import com.amahmouddm.scene.core.model.MovieCategory.TRENDING_THIS_WEEK
+import com.amahmouddm.scene.core.sample.sampleMovies
 import com.amahmouddm.scene.core.screenshottesting.captureScreenshot
-import com.amahmouddm.scene.data.movie.sampleMovies
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
