@@ -9,7 +9,7 @@ indent_style = space
 indent_size = 4
 max_line_length = 100
 
-# noinspection EditorConfigKeyCorrectness
+# noinspection EditorConfigKeyCorrectness,EditorConfigHeaderUniqueness
 [*.{kt,kts}]
 
 ktlint_code_style = intellij_idea
@@ -51,6 +51,7 @@ ktlint_standard_function-naming = enabled
 ktlint_function_naming_ignore_when_annotated_with = Composable
 ktlint_standard_function-expression-body = enabled
 
+# noinspection EditorConfigHeaderUniqueness
 [*.{kt,kts}]
 
 ij_kotlin_imports_layout = *
