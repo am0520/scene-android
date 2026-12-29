@@ -27,11 +27,9 @@ data class ServerConfig private constructor(
         fun create(
             baseUrl: String,
             accessToken: String,
-        ): ServerConfig {
-            return ServerConfig(
-                baseUrl = baseUrl.trimEnd('/') + "/",
-                accessToken = accessToken,
-            )
-        }
+        ): ServerConfig = ServerConfig(
+            baseUrl = baseUrl.trimEnd('/') + "/",
+            accessToken = accessToken,
+        )
     }
 }

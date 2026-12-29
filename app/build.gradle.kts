@@ -46,5 +46,5 @@ dependencies {
 
     // features impl . placeholders
 
-    //implementation(projects.core.navigation)
+    // implementation(projects.core.navigation)
 }

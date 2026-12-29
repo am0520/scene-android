@@ -8,9 +8,7 @@ sealed interface Outcome<out T, out E> {
 
 inline fun <D, E, R> Outcome<D, E>.mapSuccess(
     transform: (D) -> R,
-): Outcome<R, E> {
-    return when (this) {
-        is Outcome.Success -> Outcome.Success(transform(data))
-        is Outcome.Failure -> this
-    }
+): Outcome<R, E> = when (this) {
+    is Outcome.Success -> Outcome.Success(transform(data))
+    is Outcome.Failure -> this
 }

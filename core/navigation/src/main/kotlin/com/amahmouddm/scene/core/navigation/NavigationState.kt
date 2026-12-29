@@ -83,10 +83,8 @@ fun NavigationState.toDecoratedEntries(
 @Composable
 private fun rememberNavKey(
     initialKey: NavKey,
-): MutableState<NavKey> {
-    return rememberSerializable(
-        stateSerializer = NavKeySerializer(),
-    ) {
-        mutableStateOf(initialKey)
-    }
+): MutableState<NavKey> = rememberSerializable(
+    stateSerializer = NavKeySerializer(),
+) {
+    mutableStateOf(initialKey)
 }

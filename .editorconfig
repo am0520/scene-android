@@ -13,7 +13,7 @@ max_line_length = 100
 
 # Enable only rules compatible with the project’s IDE formatting conventions.
 ktlint_code_style = intellij_idea
-ktlint_standard = disabled
+
 ktlint_standard_import-ordering = enabled
 ktlint_standard_no-unused-imports = enabled
 ktlint_standard_no-empty-first-line-in-class-body = enabled
@@ -29,6 +29,15 @@ ktlint_standard_indent = enabled
 ktlint_standard_argument-list-wrapping = enabled
 ktlint_standard_trailing-comma-on-call-site = enabled
 ktlint_standard_trailing-comma-on-declaration-site = enabled
+
+ktlint_standard_comment-spacing = enabled
+
+ktlint_standard_blank-line-between-when-conditions = disabled
+
+ktlint_standard_function-expression-body = enabled
+
+ktlint_standard_function-naming = enabled
+ktlint_function_naming_ignore_when_annotated_with = Composable
 
 ktlint_standard_function-signature = disabled
 ktlint_standard_parameter-list-wrapping = enabled
