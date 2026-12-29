@@ -25,6 +25,9 @@ runs:
 
     - name: Set up Gradle
       uses: gradle/actions/setup-gradle@v6
+      with:
+        # Allow same-repository PRs to reuse Gradle outputs across commits.
+        cache-read-only: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository) }}
 
     # Robolectric downloads runtimes outside Gradle's dependency cache.
     - name: Cache Robolectric Android runtimes
