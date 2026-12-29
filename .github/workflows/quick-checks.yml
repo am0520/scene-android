@@ -1,0 +1,50 @@
+name: Quick Checks
+
+run-name: Quick Checks • ${{ github.event_name }} • ${{ github.ref_name }}
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick-checks:
+    if: github.event.pull_request.draft
+    runs-on: ${{ vars.CI_RUNNER }}
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Android CI
+        id: android-setup
+        uses: ./.github/actions/setup-android-ci
+        with:
+          java-distribution: ${{ vars.JAVA_DISTRIBUTION }}
+          java-version: ${{ vars.JAVA_VERSION }}
+
+      - name: Run tests
+        id: tests
+        env:
+          JAVA_TOOL_OPTIONS: ${{ steps.android-setup.outputs.robolectric-java-options }}
+        run: ./gradlew test -Proborazzi.test.verify=true
+
+      - name: Upload Roborazzi results
+        if: failure() && steps.tests.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: roborazzi-results
+          path: |
+            **/build/outputs/roborazzi/**
+            **/build/reports/roborazzi/**
+          if-no-files-found: warn
+          retention-days: 7
