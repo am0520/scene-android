@@ -20,9 +20,3 @@ internal val sampleMovies = listOf(
 
 internal fun sampleMoviesFor(category: MovieCategory): List<DiscoverMovie> =
     sampleMovies.drop(category.ordinal) + sampleMovies.take(category.ordinal)
-
-internal val sampleDiscoverState = DiscoverUiState(
-    categories = MovieCategory.entries.associateWith { category ->
-        CategoryUiState.Content(sampleMoviesFor(category))
-    },
-)
