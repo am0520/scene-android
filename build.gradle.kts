@@ -20,14 +20,18 @@ spotless {
     isEnforceCheck = false
 
     kotlin {
-        target("**/*.kt")
-        targetExclude("**/build/**", "**/.gradle/**", "**/.idea/**")
+        target(fileTree(projectDir) {
+            include("**/*.kt")
+            exclude("**/build/**", "**/.gradle/**", "**/.idea/**", "**/.git/**")
+        })
         ktlint(libs.versions.ktlint.get())
     }
 
     kotlinGradle {
-        target("**/*.kts")
-        targetExclude("**/build/**", "**/.gradle/**", "**/.idea/**")
+        target(fileTree(projectDir) {
+            include("**/*.kts")
+            exclude("**/build/**", "**/.gradle/**", "**/.idea/**", "**/.git/**")
+        })
         ktlint(libs.versions.ktlint.get())
     }
 }
