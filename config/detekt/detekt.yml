@@ -1,3 +1,7 @@
+complexity:
+  LongParameterList:
+    ignoreDefaultParameters: true
+
 naming:
   EnumNaming:
     enumEntryPattern: &upperSnakeCase '[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*'
