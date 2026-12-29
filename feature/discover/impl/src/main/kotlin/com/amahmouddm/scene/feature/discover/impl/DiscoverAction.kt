@@ -1,5 +1,7 @@
 package com.amahmouddm.scene.feature.discover.impl
 
+import com.amahmouddm.scene.data.movie.MovieCategory
+
 internal sealed interface DiscoverAction {
     data object About : DiscoverAction
     data object Refresh : DiscoverAction

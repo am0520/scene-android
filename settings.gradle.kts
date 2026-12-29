@@ -38,6 +38,8 @@ include(":app")
 include(":feature:discover:api")
 include(":feature:discover:impl")
 
+include(":data:movie")
+
 include(":core:testing")
 include(":core:screenshot-testing")
 include(":core:common")

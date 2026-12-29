@@ -7,9 +7,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.screenshottesting.captureScreenshot
-import com.amahmouddm.scene.feature.discover.impl.MovieCategory.NOW_PLAYING
-import com.amahmouddm.scene.feature.discover.impl.MovieCategory.TOP_RATED
-import com.amahmouddm.scene.feature.discover.impl.MovieCategory.TRENDING_THIS_WEEK
+import com.amahmouddm.scene.data.movie.Movie
+import com.amahmouddm.scene.data.movie.MovieCategory
+import com.amahmouddm.scene.data.movie.MovieCategory.NOW_PLAYING
+import com.amahmouddm.scene.data.movie.MovieCategory.TOP_RATED
+import com.amahmouddm.scene.data.movie.MovieCategory.TRENDING_THIS_WEEK
+import com.amahmouddm.scene.data.movie.sampleMovies
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,7 +46,9 @@ class DiscoverScreenScreenshotTest {
             DiscoverUiState(
                 categories = mapOf(
                     TRENDING_THIS_WEEK to CategoryUiState.Loading,
-                    NOW_PLAYING to CategoryUiState.Content(sampleMovies),
+                    NOW_PLAYING to CategoryUiState.Content(
+                        sampleMovies.map(Movie::toDiscoverMovie),
+                    ),
                     TOP_RATED to CategoryUiState.Error(),
                 ),
             ),

@@ -3,6 +3,10 @@ package com.amahmouddm.scene.feature.discover.impl
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.amahmouddm.scene.core.common.result.Outcome
+import com.amahmouddm.scene.data.movie.Movie
+import com.amahmouddm.scene.data.movie.MovieCategory
+import com.amahmouddm.scene.data.movie.MovieLoadError
+import com.amahmouddm.scene.data.movie.MovieRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -15,7 +19,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-internal class DiscoverViewModel @Inject constructor(private val repository: DiscoverRepository) :
+internal class DiscoverViewModel @Inject constructor(private val repository: MovieRepository) :
     ViewModel() {
     private val mutableUiState = MutableStateFlow(DiscoverUiState())
     val uiState = mutableUiState.asStateFlow()
@@ -85,10 +89,13 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Dis
 
             mutableUiState.update { state ->
                 when (outcome) {
-                    is Outcome.Success -> state.copy(
-                        categories = state.categories +
-                            (category to CategoryUiState.Content(outcome.data)),
-                    )
+                    is Outcome.Success -> {
+                        val movies = outcome.data.map(Movie::toDiscoverMovie)
+                        state.copy(
+                            categories = state.categories +
+                                (category to CategoryUiState.Content(movies)),
+                        )
+                    }
 
                     is Outcome.Failure -> state.onLoadFailure(category, outcome.error, refreshing)
                 }
@@ -98,13 +105,13 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Dis
 
     private fun DiscoverUiState.onLoadFailure(
         category: MovieCategory,
-        error: DiscoverLoadError,
+        error: MovieLoadError,
         refreshing: Boolean,
     ): DiscoverUiState {
         val updatedCategories = if (refreshing && this[category] is CategoryUiState.Content) {
             categories
         } else {
-            categories + (category to CategoryUiState.Error(error == DiscoverLoadError.OFFLINE))
+            categories + (category to CategoryUiState.Error(error == MovieLoadError.OFFLINE))
         }
 
         return copy(

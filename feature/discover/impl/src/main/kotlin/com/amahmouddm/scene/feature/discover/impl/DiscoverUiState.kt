@@ -1,5 +1,7 @@
 package com.amahmouddm.scene.feature.discover.impl
 
+import com.amahmouddm.scene.data.movie.MovieCategory
+
 internal data class DiscoverUiState(
     val categories: Map<MovieCategory, CategoryUiState> = emptyMap(),
     val isRefreshing: Boolean = false,

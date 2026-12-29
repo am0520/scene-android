@@ -1,9 +1,13 @@
 package com.amahmouddm.scene.feature.discover.impl
 
 import com.amahmouddm.scene.core.common.result.Outcome
-import com.amahmouddm.scene.feature.discover.impl.MovieCategory.NOW_PLAYING
-import com.amahmouddm.scene.feature.discover.impl.MovieCategory.TOP_RATED
-import com.amahmouddm.scene.feature.discover.impl.MovieCategory.TRENDING_THIS_WEEK
+import com.amahmouddm.scene.data.movie.Movie
+import com.amahmouddm.scene.data.movie.MovieCategory
+import com.amahmouddm.scene.data.movie.MovieCategory.NOW_PLAYING
+import com.amahmouddm.scene.data.movie.MovieCategory.TOP_RATED
+import com.amahmouddm.scene.data.movie.MovieCategory.TRENDING_THIS_WEEK
+import com.amahmouddm.scene.data.movie.MovieLoadError
+import com.amahmouddm.scene.data.movie.MovieRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -67,7 +71,7 @@ class DiscoverViewModelTest {
         val viewModel = DiscoverViewModel(repository)
         runCurrent()
         repository.succeed(TRENDING_THIS_WEEK, 1)
-        repository.fail(NOW_PLAYING, DiscoverLoadError.OFFLINE)
+        repository.fail(NOW_PLAYING, MovieLoadError.OFFLINE)
         repository.succeed(TOP_RATED, 3)
         runCurrent()
 
@@ -96,7 +100,7 @@ class DiscoverViewModelTest {
         val repository = FakeRepository()
         val viewModel = DiscoverViewModel(repository)
         runCurrent()
-        MovieCategory.entries.forEach { repository.fail(it, DiscoverLoadError.OTHER) }
+        MovieCategory.entries.forEach { repository.fail(it, MovieLoadError.OTHER) }
         runCurrent()
         repository.requests.clear()
         MovieCategory.entries.forEach(repository::prepare)
@@ -137,7 +141,7 @@ class DiscoverViewModelTest {
 
         // Act
         repository.succeed(TRENDING_THIS_WEEK, 4)
-        repository.fail(NOW_PLAYING, DiscoverLoadError.OTHER)
+        repository.fail(NOW_PLAYING, MovieLoadError.OTHER)
         repository.succeed(TOP_RATED, 6)
         runCurrent()
 
@@ -167,16 +171,16 @@ class DiscoverViewModelTest {
     private fun DiscoverViewModel.movieIds(category: MovieCategory): List<Int> =
         (uiState.value[category] as CategoryUiState.Content).preview.map(DiscoverMovie::id)
 
-    private class FakeRepository : DiscoverRepository {
+    private class FakeRepository : MovieRepository {
         val requests = mutableListOf<MovieCategory>()
 
         private val responses = MovieCategory.entries.associateWith {
-            CompletableDeferred<Outcome<List<DiscoverMovie>, DiscoverLoadError>>()
+            CompletableDeferred<Outcome<List<Movie>, MovieLoadError>>()
         }.toMutableMap()
 
         override suspend fun getMovies(
             category: MovieCategory,
-        ): Outcome<List<DiscoverMovie>, DiscoverLoadError> {
+        ): Outcome<List<Movie>, MovieLoadError> {
             requests += category
             return responses.getValue(category).await()
         }
@@ -186,10 +190,10 @@ class DiscoverViewModelTest {
         }
 
         fun succeed(category: MovieCategory, id: Int) {
-            responses.getValue(category).complete(Outcome.Success(listOf(DiscoverMovie(id))))
+            responses.getValue(category).complete(Outcome.Success(listOf(Movie(id))))
         }
 
-        fun fail(category: MovieCategory, error: DiscoverLoadError) {
+        fun fail(category: MovieCategory, error: MovieLoadError) {
             responses.getValue(category).complete(Outcome.Failure(error))
         }
     }
