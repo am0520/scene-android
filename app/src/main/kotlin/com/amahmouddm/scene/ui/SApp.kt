@@ -41,9 +41,9 @@ import com.amahmouddm.scene.core.navigation.Navigator
 import com.amahmouddm.scene.core.navigation.rememberNavigationState
 import com.amahmouddm.scene.core.navigation.toDecoratedEntries
 import com.amahmouddm.scene.feature.discover.api.DiscoverNavKey
+import com.amahmouddm.scene.feature.discover.api.R as DiscoverR
 import com.amahmouddm.scene.feature.discover.impl.DiscoverRoute
 import kotlinx.serialization.Serializable
-import com.amahmouddm.scene.feature.discover.api.R as DiscoverR
 
 @Composable
 internal fun SApp(

@@ -1,0 +1,38 @@
+name: Spotless Trial
+
+on:
+  push:
+    branches: [feat/discover]
+    paths:
+      - '.github/workflows/spotless-trial.yml'
+      - '.editorconfig'
+      - 'build.gradle.kts'
+      - 'gradle/libs.versions.toml'
+
+permissions:
+  contents: read
+
+jobs:
+  formatting-trial:
+    runs-on: ${{ vars.CI_RUNNER }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Android CI
+        uses: ./.github/actions/setup-android-ci
+        with:
+          java-distribution: ${{ vars.JAVA_DISTRIBUTION }}
+          java-version: ${{ vars.JAVA_VERSION }}
+
+      - name: Apply formatting
+        run: ./gradlew spotlessApply
+
+      - name: Check formatting
+        run: ./gradlew spotlessCheck
+
+      - name: Verify no unexpected formatting changes
+        run: git diff --exit-code

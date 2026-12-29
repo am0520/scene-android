@@ -1,5 +1,6 @@
 plugins {
     base
+    alias(libs.plugins.spotless)
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.ksp) apply false
@@ -13,4 +14,20 @@ plugins {
 
 tasks.check {
     dependsOn(gradle.includedBuild("build-logic").task(":detekt"))
+}
+
+spotless {
+    isEnforceCheck = false
+
+    kotlin {
+        target("**/*.kt")
+        targetExclude("**/build/**", "**/.gradle/**", "**/.idea/**")
+        ktlint(libs.versions.ktlint.get())
+    }
+
+    kotlinGradle {
+        target("**/*.kts")
+        targetExclude("**/build/**", "**/.gradle/**", "**/.idea/**")
+        ktlint(libs.versions.ktlint.get())
+    }
 }
