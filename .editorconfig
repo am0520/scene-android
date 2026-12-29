@@ -24,6 +24,11 @@ ktlint_standard_no-trailing-spaces = enabled
 ktlint_standard_final-newline = enabled
 ktlint_standard_no-wildcard-imports = enabled
 ktlint_standard_max-line-length = enabled
+ktlint_standard_wrapping = enabled
+ktlint_standard_indent = enabled
+ktlint_standard_argument-list-wrapping = enabled
+ktlint_standard_trailing-comma-on-call-site = enabled
+ktlint_standard_trailing-comma-on-declaration-site = enabled
 
 ij_kotlin_code_style_defaults = KOTLIN_OFFICIAL
 
@@ -68,6 +73,9 @@ ij_editorconfig_spaces_around_assignment_operators = true
 
 [*.{json,yml,yaml}]
 indent_size = 2
+
+[*.{yml,yaml}]
+ij_yaml_spaces_within_brackets = false
 
 [*.properties]
 ij_properties_keep_blank_lines = true
