@@ -18,7 +18,6 @@ import javax.inject.Inject
 internal class DiscoverViewModel @Inject constructor(
     private val repository: DiscoverRepository,
 ) : ViewModel() {
-
     private val mutableUiState = MutableStateFlow(DiscoverUiState())
     val uiState = mutableUiState.asStateFlow()
 
@@ -33,13 +32,16 @@ internal class DiscoverViewModel @Inject constructor(
             DiscoverAction.Refresh -> loadCategories(MovieCategory.entries, refreshing = true)
             DiscoverAction.RetryAll -> loadCategories(MovieCategory.entries)
             is DiscoverAction.Retry -> loadCategories(listOf(action.category))
+
             DiscoverAction.RetryRefresh -> loadCategories(
                 mutableUiState.value.failedRefreshCategories,
                 refreshing = true,
             )
+
             DiscoverAction.DismissRefreshError -> mutableUiState.update {
                 it.copy(failedRefreshCategories = emptySet())
             }
+
             DiscoverAction.About, is DiscoverAction.SeeAll, is DiscoverAction.OpenMovie -> Unit
         }
     }
@@ -88,6 +90,7 @@ internal class DiscoverViewModel @Inject constructor(
                         categories = state.categories +
                             (category to CategoryUiState.Content(outcome.data)),
                     )
+
                     is Outcome.Failure -> state.onLoadFailure(category, outcome.error, refreshing)
                 }
             }

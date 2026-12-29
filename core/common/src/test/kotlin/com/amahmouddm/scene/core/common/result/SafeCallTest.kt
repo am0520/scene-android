@@ -9,7 +9,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 
 class SafeCallTest {
-
     @Test
     fun `returns success when call succeeds`() = runTest {
         // Arrange

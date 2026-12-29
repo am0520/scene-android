@@ -16,7 +16,6 @@ import javax.inject.Singleton
 @Singleton
 class TestNetworkEngine @Inject constructor() :
     HttpClientEngineFactory<MockEngineConfig> {
-
     private val config = MockEngineConfig().apply {
         reuseHandlers = false
     }

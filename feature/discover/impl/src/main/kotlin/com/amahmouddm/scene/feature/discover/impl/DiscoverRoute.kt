@@ -33,11 +33,13 @@ internal fun DiscoverRouteContent(
         onAction = { action ->
             when (action) {
                 is DiscoverAction.OpenMovie -> onMovieClick(action.id)
+
                 DiscoverAction.About, is DiscoverAction.SeeAll -> Toast.makeText(
                     context,
                     R.string.feature_discover_impl_sample_notice,
                     Toast.LENGTH_SHORT,
                 ).show()
+
                 else -> viewModel.onAction(action)
             }
         },

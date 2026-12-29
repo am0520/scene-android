@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ServerConfigTest {
-
     @Test
     fun `adds a trailing slash when the base URL lacks one`() {
         // Act

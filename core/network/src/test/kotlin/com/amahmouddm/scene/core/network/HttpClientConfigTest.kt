@@ -12,7 +12,6 @@ import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
 
 class HttpClientConfigTest {
-
     @Test
     fun `requests use the configured client timeouts`() = runTest {
         // Arrange

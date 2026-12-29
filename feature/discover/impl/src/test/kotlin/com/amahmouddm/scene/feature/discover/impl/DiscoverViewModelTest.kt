@@ -21,7 +21,6 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DiscoverViewModelTest {
-
     @Before
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
