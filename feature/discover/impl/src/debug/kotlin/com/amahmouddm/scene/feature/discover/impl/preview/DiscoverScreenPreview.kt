@@ -8,8 +8,8 @@ import com.amahmouddm.scene.feature.discover.impl.CategoryUiState
 import com.amahmouddm.scene.feature.discover.impl.DiscoverScreen
 import com.amahmouddm.scene.feature.discover.impl.DiscoverUiState
 import com.amahmouddm.scene.feature.discover.impl.MovieCategory
-import com.amahmouddm.scene.feature.discover.impl.sampleDiscoverState
 import com.amahmouddm.scene.feature.discover.impl.sampleMovies
+import com.amahmouddm.scene.feature.discover.impl.sampleMoviesFor
 
 @Preview(
     name = "Discover",
@@ -19,7 +19,13 @@ import com.amahmouddm.scene.feature.discover.impl.sampleMovies
 )
 @Composable
 private fun DiscoverPreview() {
-    PreviewContent(sampleDiscoverState)
+    PreviewContent(
+        DiscoverUiState(
+            categories = MovieCategory.entries.associateWith { category ->
+                CategoryUiState.Content(sampleMoviesFor(category))
+            },
+        ),
+    )
 }
 
 @Preview(
