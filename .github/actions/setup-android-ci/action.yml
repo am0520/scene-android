@@ -26,12 +26,14 @@ runs:
     - name: Set up Gradle
       uses: gradle/actions/setup-gradle@v6
 
+    # Robolectric downloads runtimes outside Gradle's dependency cache.
     - name: Cache Robolectric Android runtimes
       uses: actions/cache@v6
       with:
         path: ~/.m2/repository/org/robolectric/android-all-instrumented
         key: robolectric-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', '**/robolectric.properties') }}
 
+    # Work around HTTP 429 responses from Robolectric's default Maven Central endpoint.
     - name: Configure Robolectric Maven endpoint
       id: robolectric
       shell: bash
