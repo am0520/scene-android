@@ -9,6 +9,7 @@ indent_style = space
 indent_size = 4
 max_line_length = 100
 
+# noinspection EditorConfigKeyCorrectness
 [*.{kt,kts}]
 
 ktlint_code_style = intellij_idea
@@ -16,10 +17,8 @@ ktlint_standard = disabled
 
 # Imports
 ktlint_standard_import-ordering = enabled
-ij_kotlin_imports_layout = *
 ktlint_standard_no-unused-imports = enabled
 ktlint_standard_no-wildcard-imports = enabled
-ij_kotlin_packages_to_use_import_on_demand =
 
 # Whitespace and comments
 ktlint_standard_final-newline = enabled
@@ -45,14 +44,20 @@ ktlint_standard_multiline-expression-wrapping = disabled
 
 # Trailing commas
 ktlint_standard_trailing-comma-on-declaration-site = enabled
-ij_kotlin_allow_trailing_comma = true
 ktlint_standard_trailing-comma-on-call-site = enabled
-ij_kotlin_allow_trailing_comma_on_call_site = true
 
 # Function conventions
 ktlint_standard_function-naming = enabled
 ktlint_function_naming_ignore_when_annotated_with = Composable
 ktlint_standard_function-expression-body = enabled
+
+[*.{kt,kts}]
+
+ij_kotlin_imports_layout = *
+ij_kotlin_packages_to_use_import_on_demand =
+
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
 
 [*.xml]
 ij_xml_keep_line_breaks = true

@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 
 internal const val POSTER_RATIO = 2f / 3f
@@ -69,8 +70,7 @@ internal fun CategorySection(
     when (state) {
         CategoryUiState.Loading -> LoadingSection(
             title = title,
-            headingModifier = Modifier.padding(start = margin),
-            rowPadding = rowPadding,
+            horizontalPadding = margin,
             modifier = modifier,
         )
 
@@ -167,8 +167,7 @@ private fun MovieRow(
 @Composable
 private fun LoadingSection(
     title: String,
-    headingModifier: Modifier,
-    rowPadding: PaddingValues,
+    horizontalPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
     val description = stringResource(R.string.feature_discover_impl_loading, title)
@@ -193,7 +192,8 @@ private fun LoadingSection(
         ),
     ) {
         Box(
-            modifier = headingModifier
+            modifier = Modifier
+                .padding(start = horizontalPadding)
                 .width(dimensionResource(R.dimen.feature_discover_impl_loading_heading_width))
                 .height(dimensionResource(R.dimen.feature_discover_impl_loading_heading_height))
                 .shimmer(color, highlight, shape, progress),
@@ -201,7 +201,7 @@ private fun LoadingSection(
 
         LazyRow(
             userScrollEnabled = false,
-            contentPadding = rowPadding,
+            contentPadding = PaddingValues(horizontal = horizontalPadding),
             horizontalArrangement = Arrangement.spacedBy(
                 dimensionResource(R.dimen.feature_discover_impl_movie_spacing),
             ),
