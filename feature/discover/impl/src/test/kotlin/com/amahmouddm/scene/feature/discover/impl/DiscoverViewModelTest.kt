@@ -6,7 +6,7 @@ import com.amahmouddm.scene.core.model.MovieCategory.NOW_PLAYING
 import com.amahmouddm.scene.core.model.MovieCategory.TOP_RATED
 import com.amahmouddm.scene.core.model.MovieCategory.TRENDING_THIS_WEEK
 import com.amahmouddm.scene.core.model.MovieLoadError
-import com.amahmouddm.scene.feature.discover.impl.fake.FakeMovieRepository
+import com.amahmouddm.scene.data.movie.fake.FakeMovieRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -47,7 +47,7 @@ class DiscoverViewModelTest {
         }
 
         // Act
-        repository.succeed(TOP_RATED, 3)
+        repository.succeed(TOP_RATED, listOf(Movie(3)))
         runCurrent()
 
         // Assert
@@ -55,8 +55,8 @@ class DiscoverViewModelTest {
         assertEquals(CategoryUiState.Loading, viewModel.uiState.value[TRENDING_THIS_WEEK])
         assertEquals(CategoryUiState.Loading, viewModel.uiState.value[NOW_PLAYING])
 
-        repository.succeed(TRENDING_THIS_WEEK, 1)
-        repository.succeed(NOW_PLAYING, 2)
+        repository.succeed(TRENDING_THIS_WEEK, listOf(Movie(1)))
+        repository.succeed(NOW_PLAYING, listOf(Movie(2)))
         runCurrent()
         assertEquals(listOf(1), viewModel.movieIds(TRENDING_THIS_WEEK))
         assertEquals(listOf(2), viewModel.movieIds(NOW_PLAYING))
@@ -68,9 +68,9 @@ class DiscoverViewModelTest {
         val repository = FakeMovieRepository()
         val viewModel = DiscoverViewModel(repository)
         runCurrent()
-        repository.succeed(TRENDING_THIS_WEEK, 1)
+        repository.succeed(TRENDING_THIS_WEEK, listOf(Movie(1)))
         repository.fail(NOW_PLAYING, MovieLoadError.OFFLINE)
-        repository.succeed(TOP_RATED, 3)
+        repository.succeed(TOP_RATED, listOf(Movie(3)))
         runCurrent()
 
         assertEquals(CategoryUiState.Error(isOffline = true), viewModel.uiState.value[NOW_PLAYING])
@@ -87,7 +87,7 @@ class DiscoverViewModelTest {
         assertEquals(listOf(1), viewModel.movieIds(TRENDING_THIS_WEEK))
         assertEquals(listOf(3), viewModel.movieIds(TOP_RATED))
 
-        repository.succeed(NOW_PLAYING, 2)
+        repository.succeed(NOW_PLAYING, listOf(Movie(2)))
         runCurrent()
         assertEquals(listOf(2), viewModel.movieIds(NOW_PLAYING))
     }
@@ -111,7 +111,7 @@ class DiscoverViewModelTest {
         assertEquals(MovieCategory.entries.toSet(), repository.requests.toSet())
         MovieCategory.entries.forEach {
             assertEquals(CategoryUiState.Loading, viewModel.uiState.value[it])
-            repository.succeed(it, it.ordinal + 1)
+            repository.succeed(it, listOf(Movie(it.ordinal + 1)))
         }
         runCurrent()
         MovieCategory.entries.forEach {
@@ -125,7 +125,7 @@ class DiscoverViewModelTest {
         val repository = FakeMovieRepository()
         val viewModel = DiscoverViewModel(repository)
         runCurrent()
-        MovieCategory.entries.forEach { repository.succeed(it, it.ordinal + 1) }
+        MovieCategory.entries.forEach { repository.succeed(it, listOf(Movie(it.ordinal + 1))) }
         runCurrent()
         MovieCategory.entries.forEach(repository::prepare)
 
@@ -138,9 +138,9 @@ class DiscoverViewModelTest {
         assertEquals(listOf(1), viewModel.movieIds(TRENDING_THIS_WEEK))
 
         // Act
-        repository.succeed(TRENDING_THIS_WEEK, 4)
+        repository.succeed(TRENDING_THIS_WEEK, listOf(Movie(4)))
         repository.fail(NOW_PLAYING, MovieLoadError.OTHER)
-        repository.succeed(TOP_RATED, 6)
+        repository.succeed(TOP_RATED, listOf(Movie(6)))
         runCurrent()
 
         // Assert
@@ -156,7 +156,7 @@ class DiscoverViewModelTest {
         // Act
         viewModel.onAction(DiscoverAction.RetryRefresh)
         runCurrent()
-        repository.succeed(NOW_PLAYING, 5)
+        repository.succeed(NOW_PLAYING, listOf(Movie(5)))
         runCurrent()
 
         // Assert

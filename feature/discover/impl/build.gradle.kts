@@ -53,6 +53,7 @@ dependencies {
     testImplementation(projects.core.sample)
     testImplementation(testFixtures(projects.core.network))
     testImplementation(projects.core.testing)
+    testImplementation(testFixtures(projects.data.movie))
     testImplementation(libs.hilt.android.testing)
     add("kspTest", libs.hilt.compiler)
 }

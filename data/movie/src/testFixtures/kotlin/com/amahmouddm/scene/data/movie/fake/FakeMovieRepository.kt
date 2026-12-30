@@ -1,4 +1,4 @@
-package com.amahmouddm.scene.feature.discover.impl.fake
+package com.amahmouddm.scene.data.movie.fake
 
 import com.amahmouddm.scene.core.common.result.Outcome
 import com.amahmouddm.scene.core.model.Movie
@@ -7,7 +7,7 @@ import com.amahmouddm.scene.core.model.MovieLoadError
 import com.amahmouddm.scene.data.movie.MovieRepository
 import kotlinx.coroutines.CompletableDeferred
 
-internal class FakeMovieRepository : MovieRepository {
+class FakeMovieRepository : MovieRepository {
     val requests = mutableListOf<MovieCategory>()
 
     private val responses = MovieCategory.entries.associateWith {
@@ -25,8 +25,8 @@ internal class FakeMovieRepository : MovieRepository {
         responses[category] = CompletableDeferred()
     }
 
-    fun succeed(category: MovieCategory, id: Int) {
-        responses.getValue(category).complete(Outcome.Success(listOf(Movie(id))))
+    fun succeed(category: MovieCategory, movies: List<Movie>) {
+        responses.getValue(category).complete(Outcome.Success(movies))
     }
 
     fun fail(category: MovieCategory, error: MovieLoadError) {

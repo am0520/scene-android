@@ -41,7 +41,7 @@ dependencies {
     testImplementation(testFixtures(projects.core.network))
     testImplementation(projects.core.testing)
     testImplementation(projects.core.sample)
-    testImplementation(projects.data.movie)
+    testImplementation(testFixtures(projects.data.movie))
     testImplementation(libs.kotlinx.serialization.json)
     add("kspTest", libs.hilt.compiler)
 
