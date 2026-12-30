@@ -6,7 +6,7 @@ import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.model.MovieCategory.NOW_PLAYING
 import com.amahmouddm.scene.core.model.MovieCategory.TOP_RATED
 import com.amahmouddm.scene.core.model.MovieCategory.TRENDING_THIS_WEEK
-import com.amahmouddm.scene.data.movie.MovieLoadError
+import com.amahmouddm.scene.core.model.MovieLoadError
 import com.amahmouddm.scene.data.movie.MovieRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

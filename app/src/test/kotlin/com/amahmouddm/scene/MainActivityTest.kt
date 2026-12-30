@@ -13,7 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.amahmouddm.scene.core.common.result.Outcome
 import com.amahmouddm.scene.core.model.Movie
 import com.amahmouddm.scene.core.model.MovieCategory
-import com.amahmouddm.scene.data.movie.MovieLoadError
+import com.amahmouddm.scene.core.model.MovieLoadError
 import com.amahmouddm.scene.data.movie.MovieRepository
 import com.amahmouddm.scene.data.movie.di.MovieRepositoryModule
 import dagger.hilt.android.testing.BindValue

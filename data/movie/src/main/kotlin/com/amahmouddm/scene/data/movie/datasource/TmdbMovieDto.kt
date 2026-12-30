@@ -1,4 +1,4 @@
-package com.amahmouddm.scene.data.movie.tmdb
+package com.amahmouddm.scene.data.movie.datasource
 
 import com.amahmouddm.scene.core.model.Movie
 import java.time.LocalDate

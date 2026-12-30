@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.amahmouddm.scene.core.common.result.Outcome
 import com.amahmouddm.scene.core.model.MovieCategory
-import com.amahmouddm.scene.data.movie.MovieLoadError
+import com.amahmouddm.scene.core.model.MovieLoadError
 import com.amahmouddm.scene.data.movie.MovieRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject

@@ -1,11 +1,10 @@
-package com.amahmouddm.scene.data.movie.tmdb
+package com.amahmouddm.scene.data.movie.datasource
 
 import com.amahmouddm.scene.core.common.result.Outcome
 import com.amahmouddm.scene.core.common.result.safeCall
 import com.amahmouddm.scene.core.model.Movie
 import com.amahmouddm.scene.core.model.MovieCategory
-import com.amahmouddm.scene.data.movie.MovieDataSource
-import com.amahmouddm.scene.data.movie.MovieLoadError
+import com.amahmouddm.scene.core.model.MovieLoadError
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get

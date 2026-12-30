@@ -1,9 +1,9 @@
 package com.amahmouddm.scene.data.movie.di
 
 import com.amahmouddm.scene.data.movie.DefaultMovieRepository
-import com.amahmouddm.scene.data.movie.MovieDataSource
 import com.amahmouddm.scene.data.movie.MovieRepository
-import com.amahmouddm.scene.data.movie.tmdb.TmdbMovieDataSource
+import com.amahmouddm.scene.data.movie.datasource.MovieDataSource
+import com.amahmouddm.scene.data.movie.datasource.TmdbMovieDataSource
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
