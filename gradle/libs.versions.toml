@@ -14,7 +14,6 @@ androidxComposeBom = "2026.12.00"
 androidxLifecycle = "2.11.0"
 androidxHilt = "1.4.0"
 androidxNavigation3 = "1.2.1"
-mockk = "1.14.11"
 robolectric = "4.17"
 espresso = "3.7.0"
 roborazzi = "1.76.0"
@@ -71,7 +70,6 @@ androidx-lifecycle-runtimeCompose = { group = "androidx.lifecycle", name = "life
 androidx-hilt-lifecycle-viewmodelCompose = { group = "androidx.hilt", name = "hilt-lifecycle-viewmodel-compose", version.ref = "androidxHilt" }
 androidx-navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "androidxNavigation3" }
 androidx-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "androidxNavigation3" }
-mockk = { group = "io.mockk", name = "mockk-jvm", version.ref = "mockk" }
 androidx-compose-ui-test = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-test-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestJunit" }
