@@ -4,6 +4,7 @@ import com.amahmouddm.scene.core.common.result.Outcome
 import com.amahmouddm.scene.core.model.Movie
 import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.model.MovieLoadError
+import com.amahmouddm.scene.data.movie.fake.FakeMovieDataSource
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -35,18 +36,5 @@ class MovieRepositoryTest {
 
         // Assert
         assertEquals(expected, outcome)
-    }
-
-    private class FakeMovieDataSource(private val outcome: Outcome<List<Movie>, MovieLoadError>) :
-        MovieDataSource {
-        var requestedCategory: MovieCategory? = null
-            private set
-
-        override suspend fun getMovies(
-            category: MovieCategory,
-        ): Outcome<List<Movie>, MovieLoadError> {
-            requestedCategory = category
-            return outcome
-        }
     }
 }

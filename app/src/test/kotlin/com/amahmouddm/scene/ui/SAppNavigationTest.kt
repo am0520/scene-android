@@ -15,7 +15,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.amahmouddm.scene.MainActivity
 import com.amahmouddm.scene.core.network.di.NetworkEngineFactoryModule
 import com.amahmouddm.scene.core.network.testServerConfig
-import com.amahmouddm.scene.di.movieTestEngine
 import com.amahmouddm.scene.feature.discover.impl.di.ServerConfigModule
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -37,7 +36,7 @@ class SAppNavigationTest {
     @BindValue
     @JvmField
     val engineFactory: HttpClientEngineFactory<@JvmSuppressWildcards HttpClientEngineConfig> =
-        movieTestEngine()
+        testMovieEngine()
 
     @BindValue
     @JvmField

@@ -1,4 +1,4 @@
-package com.amahmouddm.scene.di
+package com.amahmouddm.scene.ui
 
 import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.network.TestNetworkEngine
@@ -12,7 +12,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
-internal fun movieTestEngine(): TestNetworkEngine = TestNetworkEngine().apply {
+internal fun testMovieEngine(): TestNetworkEngine = TestNetworkEngine().apply {
     MovieCategory.entries.forEach { category ->
         val path = when (category) {
             MovieCategory.TRENDING_THIS_WEEK -> "/trending/movie/week"

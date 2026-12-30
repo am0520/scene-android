@@ -10,12 +10,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.amahmouddm.scene.core.common.result.Outcome
-import com.amahmouddm.scene.core.model.Movie
-import com.amahmouddm.scene.core.model.MovieCategory
-import com.amahmouddm.scene.core.model.MovieLoadError
 import com.amahmouddm.scene.data.movie.MovieRepository
 import com.amahmouddm.scene.data.movie.di.MovieRepositoryModule
+import com.amahmouddm.scene.fake.FakeMovieRepository
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -33,11 +30,7 @@ import org.robolectric.annotation.Config
 class MainActivityTest {
     @BindValue
     @JvmField
-    val movieRepository: MovieRepository = object : MovieRepository {
-        override suspend fun getMovies(
-            category: MovieCategory,
-        ): Outcome<List<Movie>, MovieLoadError> = Outcome.Success(emptyList())
-    }
+    val movieRepository: MovieRepository = FakeMovieRepository()
 
     @get:Rule(order = 0)
     val hiltRule = HiltAndroidRule(this)

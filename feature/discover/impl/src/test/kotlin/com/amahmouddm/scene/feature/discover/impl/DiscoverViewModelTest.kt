@@ -1,14 +1,12 @@
 package com.amahmouddm.scene.feature.discover.impl
 
-import com.amahmouddm.scene.core.common.result.Outcome
 import com.amahmouddm.scene.core.model.Movie
 import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.model.MovieCategory.NOW_PLAYING
 import com.amahmouddm.scene.core.model.MovieCategory.TOP_RATED
 import com.amahmouddm.scene.core.model.MovieCategory.TRENDING_THIS_WEEK
 import com.amahmouddm.scene.core.model.MovieLoadError
-import com.amahmouddm.scene.data.movie.MovieRepository
-import kotlinx.coroutines.CompletableDeferred
+import com.amahmouddm.scene.feature.discover.impl.fake.FakeMovieRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -38,7 +36,7 @@ class DiscoverViewModelTest {
     @Test
     fun `categories load independently`() = runTest {
         // Arrange
-        val repository = FakeRepository()
+        val repository = FakeMovieRepository()
         val viewModel = DiscoverViewModel(repository)
         runCurrent()
 
@@ -67,7 +65,7 @@ class DiscoverViewModelTest {
     @Test
     fun `Retry reloads only the failed category`() = runTest {
         // Arrange
-        val repository = FakeRepository()
+        val repository = FakeMovieRepository()
         val viewModel = DiscoverViewModel(repository)
         runCurrent()
         repository.succeed(TRENDING_THIS_WEEK, 1)
@@ -97,7 +95,7 @@ class DiscoverViewModelTest {
     @Test
     fun `Retry reloads all categories if all fail`() = runTest {
         // Arrange
-        val repository = FakeRepository()
+        val repository = FakeMovieRepository()
         val viewModel = DiscoverViewModel(repository)
         runCurrent()
         MovieCategory.entries.forEach { repository.fail(it, MovieLoadError.OTHER) }
@@ -124,7 +122,7 @@ class DiscoverViewModelTest {
     @Test
     fun `refresh replaces successes and keeps visible movies when a category fails`() = runTest {
         // Arrange
-        val repository = FakeRepository()
+        val repository = FakeMovieRepository()
         val viewModel = DiscoverViewModel(repository)
         runCurrent()
         MovieCategory.entries.forEach { repository.succeed(it, it.ordinal + 1) }
@@ -170,31 +168,4 @@ class DiscoverViewModelTest {
 
     private fun DiscoverViewModel.movieIds(category: MovieCategory): List<Int> =
         (uiState.value[category] as CategoryUiState.Content).preview.map(Movie::id)
-
-    private class FakeRepository : MovieRepository {
-        val requests = mutableListOf<MovieCategory>()
-
-        private val responses = MovieCategory.entries.associateWith {
-            CompletableDeferred<Outcome<List<Movie>, MovieLoadError>>()
-        }.toMutableMap()
-
-        override suspend fun getMovies(
-            category: MovieCategory,
-        ): Outcome<List<Movie>, MovieLoadError> {
-            requests += category
-            return responses.getValue(category).await()
-        }
-
-        fun prepare(category: MovieCategory) {
-            responses[category] = CompletableDeferred()
-        }
-
-        fun succeed(category: MovieCategory, id: Int) {
-            responses.getValue(category).complete(Outcome.Success(listOf(Movie(id))))
-        }
-
-        fun fail(category: MovieCategory, error: MovieLoadError) {
-            responses.getValue(category).complete(Outcome.Failure(error))
-        }
-    }
 }
