@@ -21,6 +21,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class TmdbMovieDataSourceTest {
+    private val jsonHeaders = headersOf(
+        HttpHeaders.ContentType,
+        ContentType.Application.Json.toString(),
+    )
+
     @Test
     fun `each category requests its endpoint`() = runTest {
         // Arrange
@@ -126,9 +131,4 @@ class TmdbMovieDataSourceTest {
     private fun client(handler: MockRequestHandler): HttpClient = HttpClient(MockEngine(handler)) {
         configureNetworkClient(ServerConfig.create("https://api.themoviedb.org/3/", "test-token"))
     }
-
-    private val jsonHeaders = headersOf(
-        HttpHeaders.ContentType,
-        ContentType.Application.Json.toString(),
-    )
 }
