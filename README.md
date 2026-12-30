@@ -42,6 +42,15 @@ Browse Trending This Week, Now Playing and Top Rated movies. Each category suppo
   <img src="docs/screenshots/discover-scrolled.jpg" width="250" alt="Discover screen scrolled to Now Playing and Top Rated">
 </p>
 
+## Planned features
+
+Discover is currently implemented. The following features are planned but not yet available:
+
+- Full category browsing (See all)
+- Movie details
+- Movie search
+- Favourites
+
 ## Technology
 
 - Kotlin, coroutines and Flow
