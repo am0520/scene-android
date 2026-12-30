@@ -51,4 +51,8 @@ dependencies {
 
     debugImplementation(projects.core.sample)
     testImplementation(projects.core.sample)
+    testImplementation(projects.core.network)
+    testImplementation(libs.hilt.android.testing)
+    testImplementation(libs.ktor.client.mock)
+    add("kspTest", libs.hilt.compiler)
 }
