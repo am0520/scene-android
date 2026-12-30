@@ -1,9 +1,36 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.scene.android.feature)
 }
 
+val tmdbReadAccessToken = providers.environmentVariable("TMDB_READ_ACCESS_TOKEN")
+    .orElse(providers.gradleProperty("TMDB_READ_ACCESS_TOKEN"))
+    .orElse(
+        providers.fileContents(layout.settingsDirectory.file("secrets.properties")).asText
+            .orElse("")
+            .map { content ->
+                Properties().apply { load(content.reader()) }
+                    .getProperty("TMDB_READ_ACCESS_TOKEN", "")
+            },
+    )
+val tmdbTokenLiteral = tmdbReadAccessToken.map { token ->
+    val escaped = token.replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+    "\"$escaped\""
+}
+
 android {
     namespace = "com.amahmouddm.scene.feature.discover.impl"
+
+    buildFeatures.buildConfig = true
+
+    defaultConfig {
+        buildConfigField("String", "TMDB_BASE_URL", "\"https://api.themoviedb.org/3/\"")
+        buildConfigField("String", "TMDB_READ_ACCESS_TOKEN", tmdbTokenLiteral.get())
+    }
 }
 
 dependencies {

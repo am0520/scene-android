@@ -1,38 +1,15 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.scene.android.application)
     alias(libs.plugins.kotlin.serialization)
 }
 
-val tmdbReadAccessToken = providers.environmentVariable("TMDB_READ_ACCESS_TOKEN")
-    .orElse(providers.gradleProperty("TMDB_READ_ACCESS_TOKEN"))
-    .orElse(
-        providers.fileContents(layout.settingsDirectory.file("secrets.properties")).asText
-            .orElse("")
-            .map { content ->
-                Properties().apply { load(content.reader()) }
-                    .getProperty("TMDB_READ_ACCESS_TOKEN", "")
-            },
-    )
-val tmdbTokenLiteral = tmdbReadAccessToken.map { token ->
-    val escaped = token.replace("\\", "\\\\")
-        .replace("\"", "\\\"")
-        .replace("\n", "\\n")
-        .replace("\r", "\\r")
-    "\"$escaped\""
-}
-
 android {
     namespace = "com.amahmouddm.scene"
-
-    buildFeatures.buildConfig = true
 
     defaultConfig {
         applicationId = "com.amahmouddm.scene"
         versionCode = 1
         versionName = "0.1.0"
-        buildConfigField("String", "TMDB_READ_ACCESS_TOKEN", tmdbTokenLiteral.get())
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -51,7 +28,6 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
-    implementation(projects.core.common)
     implementation(projects.core.designsystem)
     implementation(projects.core.navigation)
     implementation(libs.androidx.navigation3.ui)
