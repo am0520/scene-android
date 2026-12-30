@@ -3,7 +3,7 @@ package com.amahmouddm.scene.data.movie.di
 import com.amahmouddm.scene.data.movie.DefaultMovieRepository
 import com.amahmouddm.scene.data.movie.MovieDataSource
 import com.amahmouddm.scene.data.movie.MovieRepository
-import com.amahmouddm.scene.data.movie.tmdb.MovieTmdbDataSource
+import com.amahmouddm.scene.data.movie.tmdb.TmdbMovieDataSource
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -16,5 +16,5 @@ internal interface MovieRepositoryModule {
     fun bindMovieRepository(repository: DefaultMovieRepository): MovieRepository
 
     @Binds
-    fun bindMovieDataSource(dataSource: MovieTmdbDataSource): MovieDataSource
+    fun bindMovieDataSource(dataSource: TmdbMovieDataSource): MovieDataSource
 }

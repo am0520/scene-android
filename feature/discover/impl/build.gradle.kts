@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.scene.android.feature)
 }
 
+val tmdbBaseUrl = "https://api.themoviedb.org/3/"
+
 val tmdbReadAccessToken = providers.environmentVariable("TMDB_READ_ACCESS_TOKEN")
     .orElse(providers.gradleProperty("TMDB_READ_ACCESS_TOKEN"))
     .orElse(
@@ -28,7 +30,7 @@ android {
     buildFeatures.buildConfig = true
 
     defaultConfig {
-        buildConfigField("String", "TMDB_BASE_URL", "\"https://api.themoviedb.org/3/\"")
+        buildConfigField("String", "TMDB_BASE_URL", "\"$tmdbBaseUrl\"")
         buildConfigField("String", "TMDB_READ_ACCESS_TOKEN", tmdbTokenLiteral.get())
     }
 }

@@ -1,5 +1,7 @@
 package com.amahmouddm.scene
 
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
@@ -10,18 +12,33 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.amahmouddm.scene.di.AppContentModule
+import com.amahmouddm.scene.ui.AppContent
+import com.amahmouddm.scene.ui.SApp
+import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import dagger.hilt.android.testing.UninstallModules
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 @HiltAndroidTest
+@UninstallModules(AppContentModule::class)
 @RunWith(AndroidJUnit4::class)
 @Config(application = HiltTestApplication::class)
 class MainActivityTest {
+    @BindValue
+    @JvmField
+    internal val appContent: AppContent = object : AppContent {
+        @Composable
+        override fun Content() {
+            SApp(discoverContent = { Text("Discover placeholder") })
+        }
+    }
+
     @get:Rule(order = 0)
     val hiltRule = HiltAndroidRule(this)
 
@@ -32,6 +49,7 @@ class MainActivityTest {
     fun `recreation restores the active entry`() {
         // Arrange
         val draft = "Unsaved text"
+        composeTestRule.onNodeWithText("Discover placeholder").assertIsDisplayed()
         composeTestRule.onAllNodes(isSelectable())[1].performClick()
         composeTestRule.onNodeWithText("Open item 2").performClick()
         composeTestRule.onNode(hasSetTextAction()).performTextInput(draft)

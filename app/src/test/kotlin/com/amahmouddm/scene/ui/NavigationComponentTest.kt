@@ -1,5 +1,17 @@
 package com.amahmouddm.scene.ui
 
+import android.app.Application
+import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -10,18 +22,18 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.navigation3.runtime.NavKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.layout.FoldingFeature.Orientation
 import androidx.window.layout.FoldingFeature.State
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
-import com.amahmouddm.scene.MainActivity
+import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.screenshottesting.captureScreenshot
-import dagger.hilt.android.testing.HiltAndroidRule
-import dagger.hilt.android.testing.HiltAndroidTest
-import dagger.hilt.android.testing.HiltTestApplication
+import com.amahmouddm.scene.feature.discover.api.DiscoverNavKey
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,23 +42,45 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val RAIL_WINDOW = "w840dp-h900dp-port-mdpi"
 
-@HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
-@Config(application = HiltTestApplication::class)
+@Config(application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NavigationComponentTest {
-    @get:Rule(order = 0)
-    val hiltRule = HiltAndroidRule(this)
-
     // Install the window tracker before the activity starts collecting posture changes.
-    @get:Rule(order = 1)
+    @get:Rule(order = 0)
     val windowLayout = WindowLayoutInfoPublisherRule()
 
-    @get:Rule(order = 2)
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 1)
+    val composeTestRule = createAndroidComposeRule<ComponentActivity>()
 
     private val discover = isSelectable() and hasText("Discover")
     private val favourites = isSelectable() and hasText("Favourites")
+
+    @Before
+    fun setUp() {
+        composeTestRule.activityRule.scenario.onActivity { it.enableEdgeToEdge() }
+        composeTestRule.setContent {
+            AppTheme {
+                Surface(
+                    color = MaterialTheme.colorScheme.background,
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    var selectedRoute by remember { mutableStateOf<NavKey>(DiscoverNavKey) }
+                    SAppScaffold(
+                        selectedRoute = selectedRoute,
+                        showNavigation = true,
+                        onNavigate = { selectedRoute = it },
+                    ) {
+                        if (selectedRoute == FavouritesNavKey) {
+                            PlaceholderScreen(title = "Favourites", onItemClick = {})
+                        } else {
+                            Text("Discover placeholder")
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     @Test
     fun `compact width shows the compact bar`() {

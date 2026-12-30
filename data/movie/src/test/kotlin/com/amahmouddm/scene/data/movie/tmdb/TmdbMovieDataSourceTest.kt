@@ -20,7 +20,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class MovieTmdbDataSourceTest {
+class TmdbMovieDataSourceTest {
     @Test
     fun `each category requests its endpoint`() = runTest {
         // Arrange
@@ -43,7 +43,7 @@ class MovieTmdbDataSourceTest {
                 )
             }.use { client ->
                 // Act
-                val result = MovieTmdbDataSource(client).getMovies(category)
+                val result = TmdbMovieDataSource(client).getMovies(category)
 
                 // Assert
                 assertEquals(Outcome.Success(emptyList<Movie>()), result)
@@ -76,7 +76,7 @@ class MovieTmdbDataSourceTest {
             )
         }.use { client ->
             // Act
-            val result = MovieTmdbDataSource(client).getMovies(MovieCategory.NOW_PLAYING)
+            val result = TmdbMovieDataSource(client).getMovies(MovieCategory.NOW_PLAYING)
 
             // Assert
             assertEquals(
@@ -104,7 +104,7 @@ class MovieTmdbDataSourceTest {
             respond(content = "{}", status = HttpStatusCode.Unauthorized)
         }.use { client ->
             // Act
-            val result = MovieTmdbDataSource(client).getMovies(MovieCategory.TOP_RATED)
+            val result = TmdbMovieDataSource(client).getMovies(MovieCategory.TOP_RATED)
 
             // Assert
             assertEquals(Outcome.Failure(MovieLoadError.OTHER), result)
@@ -116,7 +116,7 @@ class MovieTmdbDataSourceTest {
         // Arrange
         client { throw UnknownHostException("test") }.use { client ->
             // Act
-            val result = MovieTmdbDataSource(client).getMovies(MovieCategory.TOP_RATED)
+            val result = TmdbMovieDataSource(client).getMovies(MovieCategory.TOP_RATED)
 
             // Assert
             assertEquals(Outcome.Failure(MovieLoadError.OFFLINE), result)

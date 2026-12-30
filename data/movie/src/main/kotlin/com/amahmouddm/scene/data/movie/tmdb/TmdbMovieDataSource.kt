@@ -14,7 +14,7 @@ import java.net.NoRouteToHostException
 import java.net.UnknownHostException
 import javax.inject.Inject
 
-internal class MovieTmdbDataSource @Inject constructor(private val client: HttpClient) :
+internal class TmdbMovieDataSource @Inject constructor(private val client: HttpClient) :
     MovieDataSource {
     override suspend fun getMovies(
         category: MovieCategory,
