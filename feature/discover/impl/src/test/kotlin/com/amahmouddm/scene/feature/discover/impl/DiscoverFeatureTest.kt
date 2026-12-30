@@ -11,59 +11,52 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.amahmouddm.scene.core.common.ServerConfig
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.model.MovieCategory.NOW_PLAYING
 import com.amahmouddm.scene.core.model.MovieCategory.TOP_RATED
 import com.amahmouddm.scene.core.model.MovieCategory.TRENDING_THIS_WEEK
-import com.amahmouddm.scene.core.network.di.NetworkEngineFactoryModule
-import com.amahmouddm.scene.feature.discover.impl.di.ServerConfigModule
-import dagger.hilt.android.testing.BindValue
+import com.amahmouddm.scene.core.network.TestNetworkEngine
+import com.amahmouddm.scene.core.testing.WIDE_PORTRAIT_WINDOW
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
-import dagger.hilt.android.testing.UninstallModules
-import io.ktor.client.engine.HttpClientEngineConfig
-import io.ktor.client.engine.HttpClientEngineFactory
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import java.net.UnknownHostException
+import javax.inject.Inject
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 @HiltAndroidTest
-@UninstallModules(NetworkEngineFactoryModule::class, ServerConfigModule::class)
 @RunWith(AndroidJUnit4::class)
-@Config(application = HiltTestApplication::class, qualifiers = "w840dp-h1200dp-port-mdpi")
+@Config(application = HiltTestApplication::class, qualifiers = WIDE_PORTRAIT_WINDOW)
 class DiscoverFeatureTest {
-    private val server = DiscoverTestServer()
+    @Inject
+    lateinit var server: TestNetworkEngine
     private val jsonHeaders = headersOf(
         HttpHeaders.ContentType,
         ContentType.Application.Json.toString(),
     )
-
-    @BindValue
-    @JvmField
-    val engineFactory: HttpClientEngineFactory<@JvmSuppressWildcards HttpClientEngineConfig> =
-        server
-
-    @BindValue
-    @JvmField
-    val serverConfig = ServerConfig.create("https://api.themoviedb.org/3/", "test-token")
 
     @get:Rule(order = 0)
     val hiltRule = HiltAndroidRule(this)
 
     @get:Rule(order = 1)
     val composeTestRule = createAndroidComposeRule<DiscoverTestActivity>()
+
+    @Before
+    fun setUp() {
+        hiltRule.inject()
+    }
 
     @Test
     fun `categories load independently and selecting a movie reports its id`() {
@@ -121,7 +114,7 @@ class DiscoverFeatureTest {
     fun `offline Discover can retry all categories`() {
         // Arrange
         MovieCategory.entries.forEach { category ->
-            server.enqueue(category) { throw UnknownHostException("offline") }
+            server.enqueue(category.path) { throw UnknownHostException("offline") }
         }
         enqueueMovies("recovered")
 
@@ -145,7 +138,7 @@ class DiscoverFeatureTest {
     fun `empty Discover can refresh to content`() {
         // Arrange
         MovieCategory.entries.forEach { category ->
-            server.enqueue(category) {
+            server.enqueue(category.path) {
                 respond(content = """{"results":[]}""", headers = jsonHeaders)
             }
         }
@@ -211,7 +204,7 @@ class DiscoverFeatureTest {
         gate: CompletableDeferred<Unit>? = null,
     ) {
         val id = category.ordinal + 1
-        server.enqueue(category) {
+        server.enqueue(category.path) {
             gate?.await()
             respond(
                 content = """{"results":[{"id":$id,"title":"$title"}]}""",
@@ -227,7 +220,7 @@ class DiscoverFeatureTest {
     }
 
     private fun enqueueFailure(category: MovieCategory) {
-        server.enqueue(category) {
+        server.enqueue(category.path) {
             respond(content = "{}", status = HttpStatusCode.InternalServerError)
         }
     }
@@ -239,8 +232,15 @@ class DiscoverFeatureTest {
     }
 
     private fun assertRequests(trending: Int, playing: Int, topRated: Int) {
-        assertEquals(trending, server.requestCount(TRENDING_THIS_WEEK))
-        assertEquals(playing, server.requestCount(NOW_PLAYING))
-        assertEquals(topRated, server.requestCount(TOP_RATED))
+        assertEquals(trending, server.requestCount(TRENDING_THIS_WEEK.path))
+        assertEquals(playing, server.requestCount(NOW_PLAYING.path))
+        assertEquals(topRated, server.requestCount(TOP_RATED.path))
     }
 }
+
+private val MovieCategory.path: String
+    get() = when (this) {
+        TRENDING_THIS_WEEK -> "/trending/movie/week"
+        NOW_PLAYING -> "/movie/now_playing"
+        TOP_RATED -> "/movie/top_rated"
+    }

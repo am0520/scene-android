@@ -38,10 +38,10 @@ dependencies {
 
     testImplementation(libs.androidx.window.testing)
     testImplementation(libs.hilt.android.testing)
-    testImplementation(projects.core.network)
+    testImplementation(testFixtures(projects.core.network))
+    testImplementation(projects.core.testing)
     testImplementation(projects.core.sample)
     testImplementation(projects.data.movie)
-    testImplementation(libs.ktor.client.mock)
     testImplementation(libs.kotlinx.serialization.json)
     add("kspTest", libs.hilt.compiler)
 

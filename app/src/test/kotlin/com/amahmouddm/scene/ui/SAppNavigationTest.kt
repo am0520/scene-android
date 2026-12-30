@@ -13,18 +13,36 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.amahmouddm.scene.MainActivity
+import com.amahmouddm.scene.core.network.di.NetworkEngineFactoryModule
+import com.amahmouddm.scene.core.network.testServerConfig
+import com.amahmouddm.scene.di.movieTestEngine
+import com.amahmouddm.scene.feature.discover.impl.di.ServerConfigModule
+import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import dagger.hilt.android.testing.UninstallModules
+import io.ktor.client.engine.HttpClientEngineConfig
+import io.ktor.client.engine.HttpClientEngineFactory
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 @HiltAndroidTest
+@UninstallModules(NetworkEngineFactoryModule::class, ServerConfigModule::class)
 @RunWith(AndroidJUnit4::class)
 @Config(application = HiltTestApplication::class)
 class SAppNavigationTest {
+    @BindValue
+    @JvmField
+    val engineFactory: HttpClientEngineFactory<@JvmSuppressWildcards HttpClientEngineConfig> =
+        movieTestEngine()
+
+    @BindValue
+    @JvmField
+    val serverConfig = testServerConfig
+
     @get:Rule(order = 0)
     val hiltRule = HiltAndroidRule(this)
 

@@ -9,9 +9,9 @@ import dagger.hilt.components.SingletonComponent
 
 @Module
 @InstallIn(SingletonComponent::class)
-internal object ServerConfigModule {
+object ServerConfigModule {
     @Provides
-    fun provideServerConfig(): ServerConfig = ServerConfig.create(
+    internal fun provideServerConfig(): ServerConfig = ServerConfig.create(
         baseUrl = BuildConfig.TMDB_BASE_URL,
         accessToken = BuildConfig.TMDB_READ_ACCESS_TOKEN,
     )

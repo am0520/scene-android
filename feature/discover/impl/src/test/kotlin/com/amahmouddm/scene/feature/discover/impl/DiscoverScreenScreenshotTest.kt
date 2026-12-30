@@ -12,13 +12,13 @@ import com.amahmouddm.scene.core.model.MovieCategory.TOP_RATED
 import com.amahmouddm.scene.core.model.MovieCategory.TRENDING_THIS_WEEK
 import com.amahmouddm.scene.core.sample.sampleMovies
 import com.amahmouddm.scene.core.screenshottesting.captureScreenshot
+import com.amahmouddm.scene.core.testing.WIDE_PORTRAIT_WINDOW
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-private const val WIDE_WINDOW = "w840dp-h900dp-port-mdpi"
 private const val SHIMMER_FRAME_MILLIS = 750L
 
 @RunWith(AndroidJUnit4::class)
@@ -80,7 +80,7 @@ class DiscoverScreenScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = WIDE_WINDOW)
+    @Config(qualifiers = WIDE_PORTRAIT_WINDOW)
     fun `wide Discover success screenshot`() {
         // Arrange
         showScreen(sampleDiscoverState)

@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.scene.kotlin.jvm)
     alias(libs.plugins.scene.hilt)
+    `java-test-fixtures`
 }
 
 dependencies {
@@ -12,6 +13,9 @@ dependencies {
     implementation(libs.ktor.client.contentNegotiation)
     implementation(libs.ktor.serialization.kotlinxJson)
     implementation(libs.kotlinx.serialization.json)
+
+    testFixturesApi(platform(libs.ktor.bom))
+    testFixturesApi(libs.ktor.client.mock)
 
     testImplementation(libs.ktor.client.mock)
 }

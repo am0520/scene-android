@@ -31,6 +31,7 @@ import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.screenshottesting.captureScreenshot
+import com.amahmouddm.scene.core.testing.WIDE_PORTRAIT_WINDOW
 import com.amahmouddm.scene.feature.discover.api.DiscoverNavKey
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -39,8 +40,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-
-private const val RAIL_WINDOW = "w840dp-h900dp-port-mdpi"
 
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class)
@@ -96,7 +95,7 @@ class NavigationComponentTest {
     }
 
     @Test
-    @Config(qualifiers = RAIL_WINDOW)
+    @Config(qualifiers = WIDE_PORTRAIT_WINDOW)
     fun `tabletop mode replaces the rail with the medium bar`() {
         // Arrange
         assertRail()
@@ -109,7 +108,7 @@ class NavigationComponentTest {
     }
 
     @Test
-    @Config(qualifiers = RAIL_WINDOW)
+    @Config(qualifiers = WIDE_PORTRAIT_WINDOW)
     fun `leaving tabletop mode restores the rail with Favourites still selected`() {
         // Arrange
         setHorizontalFold(State.HALF_OPENED)
@@ -130,7 +129,7 @@ class NavigationComponentTest {
     }
 
     @Test
-    @Config(qualifiers = RAIL_WINDOW)
+    @Config(qualifiers = WIDE_PORTRAIT_WINDOW)
     fun `navigation rail with Favourites selected screenshot`() {
         captureFavourites("rail")
     }
