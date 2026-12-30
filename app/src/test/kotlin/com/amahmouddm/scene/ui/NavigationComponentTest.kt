@@ -1,5 +1,17 @@
 package com.amahmouddm.scene.ui
 
+import android.app.Application
+import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -10,15 +22,19 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.navigation3.runtime.NavKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.layout.FoldingFeature.Orientation
 import androidx.window.layout.FoldingFeature.State
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
-import com.amahmouddm.scene.MainActivity
+import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.screenshottesting.captureScreenshot
+import com.amahmouddm.scene.core.testing.WIDE_PORTRAIT_WINDOW
+import com.amahmouddm.scene.feature.discover.api.DiscoverNavKey
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,7 +42,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
-@Config(qualifiers = "w840dp-h900dp-port-mdpi")
+@Config(application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NavigationComponentTest {
     // Install the window tracker before the activity starts collecting posture changes.
@@ -34,26 +50,52 @@ class NavigationComponentTest {
     val windowLayout = WindowLayoutInfoPublisherRule()
 
     @get:Rule(order = 1)
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+    val composeTestRule = createAndroidComposeRule<ComponentActivity>()
 
-    private val home = isSelectable() and hasText("Home")
+    private val discover = isSelectable() and hasText("Discover")
     private val favourites = isSelectable() and hasText("Favourites")
 
+    @Before
+    fun setUp() {
+        composeTestRule.activityRule.scenario.onActivity { it.enableEdgeToEdge() }
+        composeTestRule.setContent {
+            AppTheme {
+                Surface(
+                    color = MaterialTheme.colorScheme.background,
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    var selectedRoute by remember { mutableStateOf<NavKey>(DiscoverNavKey) }
+                    SAppScaffold(
+                        selectedRoute = selectedRoute,
+                        showNavigation = true,
+                        onNavigate = { selectedRoute = it },
+                    ) {
+                        if (selectedRoute == FavouritesNavKey) {
+                            PlaceholderScreen(title = "Favourites", onItemClick = {})
+                        } else {
+                            Text("Discover placeholder")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @Test
-    @Config(qualifiers = "w400dp-h840dp-port-mdpi")
     fun `compact width shows the compact bar`() {
         // Assert
         assertBar(compact = true)
     }
 
     @Test
-    @Config(qualifiers = "w840dp-h400dp-land-mdpi")
+    @Config(qualifiers = "+land")
     fun `compact height alone shows the medium bar`() {
         // Assert
         assertBar(compact = false)
     }
 
     @Test
+    @Config(qualifiers = WIDE_PORTRAIT_WINDOW)
     fun `tabletop mode replaces the rail with the medium bar`() {
         // Arrange
         assertRail()
@@ -66,6 +108,7 @@ class NavigationComponentTest {
     }
 
     @Test
+    @Config(qualifiers = WIDE_PORTRAIT_WINDOW)
     fun `leaving tabletop mode restores the rail with Favourites still selected`() {
         // Arrange
         setHorizontalFold(State.HALF_OPENED)
@@ -81,12 +124,12 @@ class NavigationComponentTest {
     }
 
     @Test
-    @Config(qualifiers = "w400dp-h840dp-port-mdpi")
     fun `compact bar with Favourites selected screenshot`() {
         captureFavourites("compact-bar")
     }
 
     @Test
+    @Config(qualifiers = WIDE_PORTRAIT_WINDOW)
     fun `navigation rail with Favourites selected screenshot`() {
         captureFavourites("rail")
     }
@@ -126,7 +169,7 @@ class NavigationComponentTest {
             .boundsInRoot
 
     private fun assertBar(compact: Boolean) {
-        val first = itemBounds(home)
+        val first = itemBounds(discover)
         val second = itemBounds(favourites)
         val window = composeTestRule.onRoot().fetchSemanticsNode().boundsInRoot
         assertTrue("Expected a bottom bar", first.top > window.center.y)
@@ -151,7 +194,7 @@ class NavigationComponentTest {
     }
 
     private fun assertRail() {
-        val first = itemBounds(home)
+        val first = itemBounds(discover)
         val second = itemBounds(favourites)
         val window = composeTestRule.onRoot().fetchSemanticsNode().boundsInRoot
         assertTrue("Expected a leading rail", first.right < window.center.x)

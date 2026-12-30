@@ -8,8 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -52,12 +54,13 @@ class NavigationState(
 
 @Composable
 fun NavigationState.toDecoratedEntries(
-    entryProvider: (NavKey) -> NavEntry<NavKey>,
+    entryProvider: (key: NavKey) -> NavEntry<NavKey>,
 ): List<NavEntry<NavKey>> {
     val decoratedEntries = backStacks.mapValues { (_, stack) ->
 
-        val decorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator<NavKey>(),
+        val decorators = listOf<NavEntryDecorator<NavKey>>(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
         )
 
         rememberDecoratedNavEntries(
@@ -81,10 +84,8 @@ fun NavigationState.toDecoratedEntries(
 @Composable
 private fun rememberNavKey(
     initialKey: NavKey,
-): MutableState<NavKey> {
-    return rememberSerializable(
-        stateSerializer = NavKeySerializer(),
-    ) {
-        mutableStateOf(initialKey)
-    }
+): MutableState<NavKey> = rememberSerializable(
+    stateSerializer = NavKeySerializer(),
+) {
+    mutableStateOf(initialKey)
 }

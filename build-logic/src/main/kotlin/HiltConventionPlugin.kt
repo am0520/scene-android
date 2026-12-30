@@ -10,6 +10,11 @@ internal class HiltConventionPlugin : Plugin<Project> {
 
             dependencies {
                 "ksp"(libs.findLibrary("hilt.compiler").get())
+
+                // Keep Hilt's Kotlin metadata reader compatible with our dependencies.
+                constraints {
+                    addProvider("ksp", libs.findLibrary("kotlin.metadata").get())
+                }
             }
 
             pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {

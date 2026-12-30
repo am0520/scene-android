@@ -33,7 +33,17 @@ dependencies {
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.compose.material3.adaptiveNavigationSuite)
 
+    implementation(projects.feature.discover.api)
+    implementation(projects.feature.discover.impl)
+
     testImplementation(libs.androidx.window.testing)
+    testImplementation(libs.hilt.android.testing)
+    testImplementation(testFixtures(projects.core.network))
+    testImplementation(projects.core.testing)
+    testImplementation(projects.core.sample)
+    testImplementation(testFixtures(projects.data.movie))
+    testImplementation(libs.kotlinx.serialization.json)
+    add("kspTest", libs.hilt.compiler)
 
     // features api . placeholders
 
@@ -43,5 +53,5 @@ dependencies {
 
     // features impl . placeholders
 
-    //implementation(projects.core.navigation)
+    // implementation(projects.core.navigation)
 }

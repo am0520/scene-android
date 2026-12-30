@@ -10,13 +10,35 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.amahmouddm.scene.core.model.MovieCategory
+import com.amahmouddm.scene.data.movie.MovieRepository
+import com.amahmouddm.scene.data.movie.di.MovieRepositoryModule
+import com.amahmouddm.scene.data.movie.fake.FakeMovieRepository
+import dagger.hilt.android.testing.BindValue
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
+import dagger.hilt.android.testing.UninstallModules
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
+@HiltAndroidTest
+@UninstallModules(MovieRepositoryModule::class)
 @RunWith(AndroidJUnit4::class)
+@Config(application = HiltTestApplication::class)
 class MainActivityTest {
-    @get:Rule
+    @BindValue
+    @JvmField
+    val movieRepository: MovieRepository = FakeMovieRepository().apply {
+        MovieCategory.entries.forEach { category -> succeed(category, emptyList()) }
+    }
+
+    @get:Rule(order = 0)
+    val hiltRule = HiltAndroidRule(this)
+
+    @get:Rule(order = 1)
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test

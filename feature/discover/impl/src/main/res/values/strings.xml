@@ -1,0 +1,22 @@
+<resources>
+    <string name="feature_discover_impl_about">About %1$s</string>
+    <string name="feature_discover_impl_trending">Trending This Week</string>
+    <string name="feature_discover_impl_now_playing">Now Playing</string>
+    <string name="feature_discover_impl_top_rated">Top Rated</string>
+    <string name="feature_discover_impl_see_all">See all</string>
+    <string name="feature_discover_impl_see_all_category">See all %1$s</string>
+    <string name="feature_discover_impl_loading">Loading %1$s</string>
+    <string name="feature_discover_impl_untitled">Untitled</string>
+    <string name="feature_discover_impl_empty">No movies to show right now.</string>
+    <string name="feature_discover_impl_offline">
+        You’re offline. Check your connection and try again.
+    </string>
+    <string name="feature_discover_impl_error">Couldn’t load movies.</string>
+    <string name="feature_discover_impl_category_error">Couldn’t load %1$s.</string>
+    <string name="feature_discover_impl_retry">Retry</string>
+    <string name="feature_discover_impl_refresh">Refresh</string>
+    <string name="feature_discover_impl_refresh_error">Couldn’t refresh movies.</string>
+    <string name="feature_discover_impl_sample_notice">
+        Only movie details are available with sample data.
+    </string>
+</resources>

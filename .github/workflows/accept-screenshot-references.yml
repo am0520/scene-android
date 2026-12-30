@@ -10,17 +10,52 @@ on:
         required: true
         type: string
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   accept:
     name: Accept screenshot references
 
     runs-on: ${{ vars.CI_RUNNER }}
+    timeout-minutes: 5
 
     permissions:
       actions: read
       contents: write
 
     steps:
+      # Require a successful run of Record Screenshot References for this branch and commit.
+      - name: Validate recording run against target branch and commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECORD_RUN_ID: ${{ inputs.record_run_id }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" != branch ]]; then
+            echo "::error::Select a branch, not a tag."
+            exit 1
+          fi
+
+          if [[ ! "$RECORD_RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::Record run ID must be numeric."
+            exit 1
+          fi
+
+          workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/record-screenshot-references.yml" --jq '.id')
+          record_run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECORD_RUN_ID")
+
+          if ! jq -e --argjson workflow "$workflow_id" '.workflow_id == $workflow and .status == "completed" and .conclusion == "success"' <<< "$record_run" >/dev/null; then
+            echo "::error::Select a successful Record Screenshot References run."
+            exit 1
+          fi
+
+          if ! jq -e --arg repo "$GITHUB_REPOSITORY" --arg branch "$GITHUB_REF_NAME" --arg sha "$GITHUB_SHA" '.head_repository.full_name == $repo and .head_branch == $branch and .head_sha == $sha' <<< "$record_run" >/dev/null; then
+            echo "::error::The recording doesn't match this branch and commit. Record the current branch again."
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@v7
 
@@ -33,9 +68,20 @@ jobs:
           repository: ${{ github.repository }}
           run-id: ${{ inputs.record_run_id }}
 
+      - name: Verify target branch is unchanged
+        shell: bash
+        run: |
+          remote_sha=$(git ls-remote --exit-code origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)
+          if [[ "$(git rev-parse HEAD)" != "$GITHUB_SHA" || "$(git branch --show-current)" != "$GITHUB_REF_NAME" || "$remote_sha" != "$GITHUB_SHA" ]]; then
+            echo "::error::The target branch advanced since acceptance started. Record the latest commit again."
+            exit 1
+          fi
+
       - name: Commit screenshots
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "🤖test(screenshot): update reference images"
           file_pattern: "**/src/test/screenshots/**"
           disable_globbing: true
+          skip_fetch: true
+          skip_checkout: true

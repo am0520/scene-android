@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package com.amahmouddm.scene.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color

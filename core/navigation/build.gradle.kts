@@ -16,6 +16,7 @@ dependencies {
     api(libs.androidx.compose.runtime)
 
     implementation(libs.androidx.compose.runtimeSaveable)
+    implementation(libs.androidx.lifecycle.viewmodelNavigation3)
 
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 

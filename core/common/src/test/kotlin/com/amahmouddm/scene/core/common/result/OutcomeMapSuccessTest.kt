@@ -6,7 +6,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertSame
 
 class OutcomeMapSuccessTest {
-
     @Test
     fun `transforms success data`() {
         // Arrange
