@@ -11,10 +11,10 @@ import dagger.hilt.components.SingletonComponent
 
 @Module
 @InstallIn(SingletonComponent::class)
-internal interface MovieRepositoryModule {
+abstract class MovieRepositoryModule {
     @Binds
-    fun bindMovieRepository(repository: DefaultMovieRepository): MovieRepository
+    internal abstract fun bindMovieRepository(repository: DefaultMovieRepository): MovieRepository
 
     @Binds
-    fun bindMovieDataSource(dataSource: TmdbMovieDataSource): MovieDataSource
+    internal abstract fun bindMovieDataSource(dataSource: TmdbMovieDataSource): MovieDataSource
 }

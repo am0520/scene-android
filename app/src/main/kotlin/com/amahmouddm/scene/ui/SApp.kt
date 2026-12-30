@@ -48,9 +48,6 @@ import kotlinx.serialization.Serializable
 @Composable
 internal fun SApp(
     modifier: Modifier = Modifier,
-    discoverContent: @Composable (onMovieClick: (Int) -> Unit) -> Unit = { onMovieClick ->
-        DiscoverRoute(onMovieClick = onMovieClick)
-    },
 ) {
     AppTheme {
         Surface(
@@ -69,13 +66,15 @@ internal fun SApp(
                 Navigator(navigationState)
             }
 
-            val entryProvider = remember(navigator, discoverContent) {
+            val entryProvider = remember(navigator) {
                 entryProvider {
                     entry<DiscoverNavKey> {
                         val source = stringResource(DiscoverR.string.feature_discover_api_title)
-                        discoverContent { id ->
-                            navigator.navigate(DetailsNavKey(id, source))
-                        }
+                        DiscoverRoute(
+                            onMovieClick = { id ->
+                                navigator.navigate(DetailsNavKey(id, source))
+                            },
+                        )
                     }
 
                     entry<FavouritesNavKey> {
