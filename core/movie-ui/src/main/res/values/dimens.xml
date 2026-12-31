@@ -6,4 +6,5 @@
     <dimen name="core_movie_ui_movie_spacing">12dp</dimen>
     <dimen name="core_movie_ui_movie_detail_spacing">4dp</dimen>
     <dimen name="core_movie_ui_poster_icon_size">32dp</dimen>
+    <dimen name="core_movie_ui_grid_vertical_padding">12dp</dimen>
 </resources>

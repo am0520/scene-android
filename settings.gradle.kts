@@ -37,6 +37,8 @@ include(":app")
 
 include(":feature:discover:api")
 include(":feature:discover:impl")
+include(":feature:category:api")
+include(":feature:category:impl")
 
 include(":data:movie")
 

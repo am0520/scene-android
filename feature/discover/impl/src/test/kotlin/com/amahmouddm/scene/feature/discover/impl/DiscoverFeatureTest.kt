@@ -193,7 +193,10 @@ class DiscoverFeatureTest {
     private fun showDiscover(onMovieClick: (Int) -> Unit = {}) {
         composeTestRule.setContent {
             AppTheme {
-                DiscoverRoute(onMovieClick = onMovieClick)
+                DiscoverRoute(
+                    onMovieClick = onMovieClick,
+                    onCategoryClick = {},
+                )
             }
         }
     }

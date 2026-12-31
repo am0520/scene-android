@@ -11,4 +11,6 @@
     <string name="core_movie_ui_retry">Retry</string>
     <string name="core_movie_ui_refresh">Refresh</string>
     <string name="core_movie_ui_refresh_error">Couldn’t refresh movies.</string>
+    <string name="core_movie_ui_loading_more">Loading more movies</string>
+    <string name="core_movie_ui_retry_page">Retry loading more movies</string>
 </resources>

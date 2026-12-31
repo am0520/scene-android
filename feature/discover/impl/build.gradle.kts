@@ -39,10 +39,10 @@ dependencies {
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.runtime)
     api(libs.androidx.compose.ui)
+    api(projects.core.model)
 
     implementation(projects.core.common)
     implementation(projects.core.designsystem)
-    implementation(projects.core.model)
     implementation(projects.core.movieUi)
     implementation(projects.data.movie)
     implementation(libs.kotlinx.coroutines.core)
