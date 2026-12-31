@@ -9,6 +9,7 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -76,6 +77,28 @@ class SAppNavigationTest {
         // Assert
         composeTestRule.onNode(isSelected()).assertIsDisplayed()
         composeTestRule.onNode(isNotSelected()).assertIsDisplayed()
+    }
+
+    @Test
+    fun `See all opens the selected category and Back restores Discover`() {
+        // Arrange
+        waitForMovies()
+
+        // Act
+        composeTestRule.onNodeWithContentDescription("See all Trending This Week").performClick()
+
+        // Assert
+        composeTestRule.onNodeWithText("Trending This Week").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Navigate back").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Loading Trending This Week")
+            .assertIsDisplayed()
+        composeTestRule.onNode(isSelected()).assertIsNotDisplayed()
+
+        // Act
+        composeTestRule.onNodeWithContentDescription("Navigate back").performClick()
+
+        // Assert
+        assertDiscover()
     }
 
     @Test

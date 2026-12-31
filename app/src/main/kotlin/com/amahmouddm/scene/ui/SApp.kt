@@ -40,8 +40,10 @@ import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.navigation.Navigator
 import com.amahmouddm.scene.core.navigation.rememberNavigationState
 import com.amahmouddm.scene.core.navigation.toDecoratedEntries
+import com.amahmouddm.scene.feature.discover.api.CategoryNavKey
 import com.amahmouddm.scene.feature.discover.api.DiscoverNavKey
 import com.amahmouddm.scene.feature.discover.api.R as DiscoverR
+import com.amahmouddm.scene.feature.discover.impl.CategoryRoute
 import com.amahmouddm.scene.feature.discover.impl.DiscoverRoute
 import kotlinx.serialization.Serializable
 
@@ -74,6 +76,20 @@ internal fun SApp(
                             onMovieClick = { id ->
                                 navigator.navigate(DetailsNavKey(id, source))
                             },
+                            onCategoryClick = { category ->
+                                navigator.navigate(CategoryNavKey(category))
+                            },
+                        )
+                    }
+
+                    entry<CategoryNavKey> { route ->
+                        val source = stringResource(DiscoverR.string.feature_discover_api_title)
+                        CategoryRoute(
+                            category = route.category,
+                            onMovieClick = { id ->
+                                navigator.navigate(DetailsNavKey(id, source))
+                            },
+                            onBack = navigator::goBack,
                         )
                     }
 

@@ -9,6 +9,7 @@ android {
 
 dependencies {
     api(libs.androidx.navigation3.runtime)
+    api(projects.core.model)
 
     implementation(libs.kotlinx.serialization.core)
 }

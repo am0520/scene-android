@@ -53,13 +53,7 @@ internal fun CategorySection(
     onAction: (action: DiscoverAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val title = stringResource(
-        when (category) {
-            MovieCategory.TRENDING_THIS_WEEK -> R.string.feature_discover_impl_trending
-            MovieCategory.NOW_PLAYING -> R.string.feature_discover_impl_now_playing
-            MovieCategory.TOP_RATED -> R.string.feature_discover_impl_top_rated
-        },
-    )
+    val title = stringResource(category.titleResource())
     val margin = dimensionResource(DesignSystemR.dimen.core_designsystem_layout_horizontal_margin)
     val actionEdgeAdjustment = dimensionResource(
         R.dimen.feature_discover_impl_category_action_edge_adjustment,
