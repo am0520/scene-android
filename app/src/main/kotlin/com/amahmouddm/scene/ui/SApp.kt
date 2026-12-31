@@ -40,10 +40,10 @@ import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.navigation.Navigator
 import com.amahmouddm.scene.core.navigation.rememberNavigationState
 import com.amahmouddm.scene.core.navigation.toDecoratedEntries
-import com.amahmouddm.scene.feature.discover.api.CategoryNavKey
+import com.amahmouddm.scene.feature.category.api.CategoryNavKey
+import com.amahmouddm.scene.feature.category.impl.CategoryRoute
 import com.amahmouddm.scene.feature.discover.api.DiscoverNavKey
 import com.amahmouddm.scene.feature.discover.api.R as DiscoverR
-import com.amahmouddm.scene.feature.discover.impl.CategoryRoute
 import com.amahmouddm.scene.feature.discover.impl.DiscoverRoute
 import kotlinx.serialization.Serializable
 

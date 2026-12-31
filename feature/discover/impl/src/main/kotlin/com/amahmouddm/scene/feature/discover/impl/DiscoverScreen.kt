@@ -33,6 +33,8 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 import com.amahmouddm.scene.core.model.MovieCategory
+import com.amahmouddm.scene.core.movieui.MovieListMessage
+import com.amahmouddm.scene.core.movieui.R as MovieUiR
 
 @Composable
 internal fun DiscoverScreen(
@@ -63,7 +65,7 @@ internal fun DiscoverScreen(
             )
         },
     ) { padding ->
-        val refresh = stringResource(R.string.feature_discover_impl_refresh)
+        val refresh = stringResource(MovieUiR.string.core_movie_ui_refresh)
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
             onRefresh = { onAction(DiscoverAction.Refresh) },
@@ -95,8 +97,8 @@ private fun rememberRefreshSnackbarHostState(
 ): SnackbarHostState {
     val snackbarHostState = remember { SnackbarHostState() }
     val currentOnAction by rememberUpdatedState(onAction)
-    val refreshError = stringResource(R.string.feature_discover_impl_refresh_error)
-    val retry = stringResource(R.string.feature_discover_impl_retry)
+    val refreshError = stringResource(MovieUiR.string.core_movie_ui_refresh_error)
+    val retry = stringResource(MovieUiR.string.core_movie_ui_retry)
 
     LaunchedEffect(state.isRefreshing, state.failedRefreshCategories, refreshError, retry) {
         if (!state.isRefreshing && state.failedRefreshCategories.isNotEmpty()) {
@@ -164,7 +166,7 @@ private fun DiscoverEmpty(
 ) {
     MovieListMessage(
         text = stringResource(R.string.feature_discover_impl_empty),
-        action = stringResource(R.string.feature_discover_impl_refresh),
+        action = stringResource(MovieUiR.string.core_movie_ui_refresh),
         onClick = onRefresh,
         modifier = modifier,
     )
@@ -179,12 +181,12 @@ private fun DiscoverError(
     MovieListMessage(
         text = stringResource(
             if (isOffline) {
-                R.string.feature_discover_impl_offline
+                MovieUiR.string.core_movie_ui_offline
             } else {
-                R.string.feature_discover_impl_error
+                MovieUiR.string.core_movie_ui_error
             },
         ),
-        action = stringResource(R.string.feature_discover_impl_retry),
+        action = stringResource(MovieUiR.string.core_movie_ui_retry),
         onClick = onRetry,
         modifier = modifier,
     )
@@ -203,7 +205,7 @@ private fun DiscoverSections(
         state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
-            vertical = dimensionResource(R.dimen.feature_discover_impl_sections_vertical_padding),
+            vertical = dimensionResource(MovieUiR.dimen.core_movie_ui_list_vertical_padding),
         ),
         verticalArrangement = Arrangement.spacedBy(
             dimensionResource(R.dimen.feature_discover_impl_section_spacing),

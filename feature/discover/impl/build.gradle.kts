@@ -43,11 +43,10 @@ dependencies {
 
     implementation(projects.core.common)
     implementation(projects.core.designsystem)
+    implementation(projects.core.movieUi)
     implementation(projects.data.movie)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.compose.animation.core)
-    implementation(libs.coil.compose)
-    implementation(libs.coil.network.okhttp)
 
     debugImplementation(projects.core.sample)
     testImplementation(projects.core.sample)
