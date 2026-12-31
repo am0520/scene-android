@@ -3,15 +3,11 @@ package com.amahmouddm.scene.ui
 import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -125,21 +121,16 @@ class NavigationComponentTest {
     private fun setContent(initialRoute: NavKey = DiscoverNavKey) {
         composeTestRule.setContent {
             AppTheme {
-                Surface(
-                    color = MaterialTheme.colorScheme.background,
-                    modifier = Modifier.fillMaxSize(),
+                var selectedRoute by remember { mutableStateOf<NavKey>(initialRoute) }
+                SAppScaffold(
+                    selectedRoute = selectedRoute,
+                    showNavigation = true,
+                    onNavigate = { selectedRoute = it },
                 ) {
-                    var selectedRoute by remember { mutableStateOf<NavKey>(initialRoute) }
-                    SAppScaffold(
-                        selectedRoute = selectedRoute,
-                        showNavigation = true,
-                        onNavigate = { selectedRoute = it },
-                    ) {
-                        if (selectedRoute == FavouritesNavKey) {
-                            PlaceholderScreen(title = "Favourites", onItemClick = {})
-                        } else {
-                            Text("Discover placeholder")
-                        }
+                    if (selectedRoute == FavouritesNavKey) {
+                        PlaceholderScreen(title = "Favourites", onItemClick = {})
+                    } else {
+                        Text("Discover placeholder")
                     }
                 }
             }

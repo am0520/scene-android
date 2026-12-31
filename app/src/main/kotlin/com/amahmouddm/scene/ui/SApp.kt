@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -51,42 +49,37 @@ internal fun SApp(
     entryBuilders: Set<EntryBuilder>,
     modifier: Modifier = Modifier,
 ) {
+    val navigationState = rememberNavigationState(
+        startRoute = DiscoverNavKey,
+        topLevelRoutes = topLevelDestinations
+            .map { it.route }
+            .toSet(),
+    )
+
+    val navigator = remember(navigationState) {
+        Navigator(navigationState)
+    }
+
+    val entryProvider = remember(navigator, entryBuilders) {
+        entryProvider {
+            entryBuilders.forEach { entryBuilder ->
+                entryBuilder(navigator)
+            }
+        }
+    }
+
     AppTheme {
-        Surface(
-            color = MaterialTheme.colorScheme.background,
-            modifier = modifier
-                .fillMaxSize(),
+        SAppScaffold(
+            selectedRoute = navigationState.topLevelRoute,
+            showNavigation = navigationState.currentRoute == navigationState.topLevelRoute,
+            onNavigate = navigator::navigate,
+            modifier = modifier,
         ) {
-            val navigationState = rememberNavigationState(
-                startRoute = DiscoverNavKey,
-                topLevelRoutes = topLevelDestinations
-                    .map { it.route }
-                    .toSet(),
+            NavDisplay(
+                entries = navigationState.toDecoratedEntries(entryProvider),
+                onBack = navigator::goBack,
+                modifier = Modifier.fillMaxSize(),
             )
-
-            val navigator = remember(navigationState) {
-                Navigator(navigationState)
-            }
-
-            val entryProvider = remember(navigator, entryBuilders) {
-                entryProvider<NavKey> {
-                    entryBuilders.forEach { builder ->
-                        builder(this, navigator)
-                    }
-                }
-            }
-
-            SAppScaffold(
-                selectedRoute = navigationState.topLevelRoute,
-                showNavigation = navigationState.currentRoute == navigationState.topLevelRoute,
-                onNavigate = navigator::navigate,
-            ) {
-                NavDisplay(
-                    entries = navigationState.toDecoratedEntries(entryProvider),
-                    onBack = navigator::goBack,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
         }
     }
 }
