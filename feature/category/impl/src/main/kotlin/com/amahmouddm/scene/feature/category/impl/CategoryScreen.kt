@@ -8,18 +8,11 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -33,6 +26,7 @@ import com.amahmouddm.scene.core.ui.MovieGrid
 import com.amahmouddm.scene.core.ui.MovieGridLoading
 import com.amahmouddm.scene.core.ui.MovieListMessage
 import com.amahmouddm.scene.core.ui.R as UiR
+import com.amahmouddm.scene.core.ui.rememberRefreshSnackbarHostState
 import com.amahmouddm.scene.core.ui.titleResource
 
 @Composable
@@ -44,7 +38,12 @@ internal fun CategoryScreen(
 ) {
     val title = stringResource(category.titleResource())
     val gridState = rememberLazyGridState()
-    val snackbarHostState = rememberRefreshSnackbarHostState(state, onAction)
+    val snackbarHostState = rememberRefreshSnackbarHostState(
+        isRefreshing = state.isRefreshing,
+        failureKey = if (state.refreshFailed) Unit else null,
+        onRetry = { onAction(CategoryAction.RetryRefresh) },
+        onDismiss = { onAction(CategoryAction.DismissRefreshError) },
+    )
 
     Scaffold(
         modifier = modifier,
@@ -132,34 +131,4 @@ private fun CategoryScreenContent(
             onRetryPage = { onAction(CategoryAction.RetryPage) },
         )
     }
-}
-
-@Composable
-private fun rememberRefreshSnackbarHostState(
-    state: CategoryUiState,
-    onAction: (action: CategoryAction) -> Unit,
-): SnackbarHostState {
-    val snackbarHostState = remember { SnackbarHostState() }
-    val currentOnAction by rememberUpdatedState(onAction)
-    val message = stringResource(UiR.string.core_ui_refresh_error)
-    val retry = stringResource(UiR.string.core_ui_retry)
-
-    LaunchedEffect(state.isRefreshing, state.refreshFailed, message, retry) {
-        if (!state.isRefreshing && state.refreshFailed) {
-            val result = snackbarHostState.showSnackbar(
-                message = message,
-                actionLabel = retry,
-                duration = SnackbarDuration.Long,
-            )
-            currentOnAction(
-                if (result == SnackbarResult.ActionPerformed) {
-                    CategoryAction.RetryRefresh
-                } else {
-                    CategoryAction.DismissRefreshError
-                },
-            )
-        }
-    }
-
-    return snackbarHostState
 }

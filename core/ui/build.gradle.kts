@@ -13,10 +13,10 @@ dependencies {
     api(libs.androidx.compose.runtime)
     api(libs.androidx.compose.ui)
     api(libs.androidx.compose.foundation)
+    api(libs.androidx.compose.material3)
     api(projects.core.model)
 
     implementation(projects.core.designsystem)
-    implementation(libs.androidx.compose.material3)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 
