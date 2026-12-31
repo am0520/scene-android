@@ -38,18 +38,17 @@ import androidx.navigation3.ui.NavDisplay
 import com.amahmouddm.scene.R
 import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
+import com.amahmouddm.scene.core.navigation.EntryBuilder
 import com.amahmouddm.scene.core.navigation.Navigator
 import com.amahmouddm.scene.core.navigation.rememberNavigationState
 import com.amahmouddm.scene.core.navigation.toDecoratedEntries
-import com.amahmouddm.scene.feature.category.api.CategoryNavKey
-import com.amahmouddm.scene.feature.category.impl.CategoryRoute
 import com.amahmouddm.scene.feature.discover.api.DiscoverNavKey
 import com.amahmouddm.scene.feature.discover.api.R as DiscoverR
-import com.amahmouddm.scene.feature.discover.impl.DiscoverRoute
 import kotlinx.serialization.Serializable
 
 @Composable
 internal fun SApp(
+    entryBuilders: Set<EntryBuilder>,
     modifier: Modifier = Modifier,
 ) {
     AppTheme {
@@ -69,47 +68,10 @@ internal fun SApp(
                 Navigator(navigationState)
             }
 
-            val entryProvider = remember(navigator) {
+            val entryProvider = remember(navigator, entryBuilders) {
                 entryProvider {
-                    entry<DiscoverNavKey> {
-                        val source = stringResource(DiscoverR.string.feature_discover_api_title)
-                        DiscoverRoute(
-                            onMovieClick = { id ->
-                                navigator.navigate(DetailsNavKey(id, source))
-                            },
-                            onCategoryClick = { category ->
-                                navigator.navigate(CategoryNavKey(category))
-                            },
-                        )
-                    }
-
-                    entry<CategoryNavKey> { route ->
-                        val source = stringResource(R.string.category)
-                        CategoryRoute(
-                            category = route.category,
-                            onMovieClick = { id ->
-                                navigator.navigate(DetailsNavKey(id, source))
-                            },
-                            onBack = navigator::goBack,
-                        )
-                    }
-
-                    entry<FavouritesNavKey> {
-                        val source = stringResource(R.string.favourites)
-                        PlaceholderScreen(
-                            title = source,
-                            onItemClick = { id ->
-                                navigator.navigate(DetailsNavKey(id, source))
-                            },
-                        )
-                    }
-
-                    entry<DetailsNavKey> { route ->
-                        PlaceholderDetailsScreen(
-                            id = route.id,
-                            source = route.source,
-                            onBack = navigator::goBack,
-                        )
+                    entryBuilders.forEach { builder ->
+                        builder.build(this, navigator)
                     }
                 }
             }
@@ -239,7 +201,7 @@ internal fun PlaceholderScreen(
 }
 
 @Composable
-private fun PlaceholderDetailsScreen(
+internal fun PlaceholderDetailsScreen(
     id: Int,
     source: String,
     onBack: () -> Unit,

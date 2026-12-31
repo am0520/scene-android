@@ -64,15 +64,17 @@ class SAppNavigationTest {
 
         // Act
         waitForMovies()
-        composeTestRule.onAllNodesWithText("Night Train")[0].performClick()
+        composeTestRule.onNodeWithContentDescription("See all Trending This Week")
+            .performClick()
 
         // Assert
-        composeTestRule.onNodeWithText("Details 1").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Loading Trending This Week")
+            .assertIsDisplayed()
         composeTestRule.onNode(isSelected()).assertIsNotDisplayed()
         composeTestRule.onNode(isNotSelected()).assertIsNotDisplayed()
 
         // Act
-        composeTestRule.onNodeWithText("Go back").performClick()
+        composeTestRule.onNodeWithContentDescription("Navigate back").performClick()
 
         // Assert
         composeTestRule.onNode(isSelected()).assertIsDisplayed()
@@ -102,10 +104,13 @@ class SAppNavigationTest {
     }
 
     @Test
-    fun `system Back from Details restores the Discover tab`() {
+    fun `system Back from Category restores the Discover tab`() {
         // Arrange
-        composeTestRule.onAllNodesWithText("Night Train")[0].performClick()
-        composeTestRule.onNodeWithText("Opened from Discover").assertIsDisplayed()
+        assertDiscover()
+        composeTestRule.onNodeWithContentDescription("See all Trending This Week")
+            .performClick()
+        composeTestRule.onNodeWithContentDescription("Loading Trending This Week")
+            .assertIsDisplayed()
 
         // Act
         pressSystemBack()

@@ -40,10 +40,13 @@ dependencies {
     api(libs.androidx.compose.runtime)
     api(libs.androidx.compose.ui)
     api(projects.core.model)
+    api(projects.core.navigation)
 
     implementation(projects.core.common)
     implementation(projects.core.designsystem)
     implementation(projects.core.ui)
+    implementation(projects.feature.discover.api)
+    implementation(projects.feature.category.api)
     implementation(projects.data.movie)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.compose.animation.core)

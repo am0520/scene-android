@@ -11,9 +11,11 @@ dependencies {
     api(libs.androidx.compose.runtime)
     api(libs.androidx.compose.ui)
     api(projects.core.model)
+    api(projects.core.navigation)
 
     implementation(projects.core.designsystem)
     implementation(projects.core.ui)
+    implementation(projects.feature.category.api)
 
     debugImplementation(projects.core.sample)
     testImplementation(projects.core.sample)
