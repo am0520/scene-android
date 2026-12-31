@@ -13,10 +13,13 @@ dependencies {
     api(projects.core.model)
     api(projects.core.navigation)
 
+    implementation(projects.core.common)
     implementation(projects.core.designsystem)
     implementation(projects.core.ui)
     implementation(projects.feature.category.api)
+    implementation(libs.kotlinx.coroutines.core)
 
     debugImplementation(projects.core.sample)
     testImplementation(projects.core.sample)
+    testImplementation(projects.core.testing.coroutines)
 }

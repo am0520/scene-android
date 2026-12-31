@@ -13,6 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -24,10 +28,13 @@ import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.ui.MovieGrid
 import com.amahmouddm.scene.core.ui.MovieGridLoading
+import com.amahmouddm.scene.core.ui.MovieGridPagination
 import com.amahmouddm.scene.core.ui.MovieListMessage
 import com.amahmouddm.scene.core.ui.R as UiR
 import com.amahmouddm.scene.core.ui.rememberRefreshSnackbarHostState
 import com.amahmouddm.scene.core.ui.titleResource
+
+private const val PAGINATION_THRESHOLD = 6
 
 @Composable
 internal fun CategoryScreen(
@@ -43,6 +50,12 @@ internal fun CategoryScreen(
         failureKey = if (state.refreshFailed) Unit else null,
         onRetry = { onAction(CategoryAction.RetryRefresh) },
         onDismiss = { onAction(CategoryAction.DismissRefreshError) },
+    )
+
+    CategoryPaginationEffect(
+        state = state,
+        gridState = gridState,
+        onLoadNextPage = { onAction(CategoryAction.LoadNextPage) },
     )
 
     Scaffold(
@@ -130,5 +143,33 @@ private fun CategoryScreenContent(
             onMovieClick = { onAction(CategoryAction.OpenMovie(it)) },
             onRetryPage = { onAction(CategoryAction.RetryPage) },
         )
+    }
+}
+
+@Composable
+private fun CategoryPaginationEffect(
+    state: CategoryUiState,
+    gridState: LazyGridState,
+    onLoadNextPage: () -> Unit,
+) {
+    val content = state.content as? CategoryContent.Success ?: return
+    if (
+        !content.canLoadMore || state.isRefreshing || content.pagination != MovieGridPagination.IDLE
+    ) {
+        return
+    }
+
+    val currentOnLoadNextPage by rememberUpdatedState(onLoadNextPage)
+    val movieCount = content.movies.size
+
+    LaunchedEffect(gridState, movieCount) {
+        snapshotFlow {
+            val lastVisible = gridState.layoutInfo.visibleItemsInfo.maxOfOrNull { it.index }
+            lastVisible != null && movieCount - 1 - lastVisible <= PAGINATION_THRESHOLD
+        }.collect { nearEnd ->
+            if (nearEnd) {
+                currentOnLoadNextPage()
+            }
+        }
     }
 }

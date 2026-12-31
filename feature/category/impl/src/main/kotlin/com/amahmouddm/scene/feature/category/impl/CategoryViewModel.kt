@@ -1,0 +1,194 @@
+package com.amahmouddm.scene.feature.category.impl
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.amahmouddm.scene.core.common.result.Outcome
+import com.amahmouddm.scene.core.model.Movie
+import com.amahmouddm.scene.core.model.MovieCategory
+import com.amahmouddm.scene.core.model.MovieLoadError
+import com.amahmouddm.scene.core.ui.MovieGridPagination
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+private const val FIRST_PAGE = 1
+private const val LAST_ALLOWED_PAGE = 500
+
+@HiltViewModel(assistedFactory = CategoryViewModel.Factory::class)
+internal class CategoryViewModel @AssistedInject constructor(
+    @Assisted private val category: MovieCategory,
+    private val movieLoader: CategoryMovieLoader,
+) : ViewModel() {
+    private val mutableUiState = MutableStateFlow(CategoryUiState())
+    val uiState = mutableUiState.asStateFlow()
+
+    private var loadJob: Job? = null
+    private var nextPage: Int? = null
+
+    init {
+        loadFirstPage()
+    }
+
+    fun onAction(action: CategoryAction) {
+        when (action) {
+            CategoryAction.Refresh -> loadFirstPage(refresh = true)
+            CategoryAction.Retry -> {
+                if (mutableUiState.value.content is CategoryContent.Error) {
+                    loadFirstPage()
+                }
+            }
+
+            CategoryAction.LoadNextPage -> loadNextPage()
+            CategoryAction.RetryPage -> loadNextPage(retry = true)
+            CategoryAction.RetryRefresh -> {
+                if (mutableUiState.value.refreshFailed) {
+                    loadFirstPage(refresh = true)
+                }
+            }
+
+            CategoryAction.DismissRefreshError -> mutableUiState.update {
+                it.copy(refreshFailed = false)
+            }
+
+            CategoryAction.Back, is CategoryAction.OpenMovie -> Unit
+        }
+    }
+
+    private fun loadFirstPage(refresh: Boolean = false) {
+        val state = mutableUiState.value
+        if (state.isRefreshing) return
+
+        loadJob?.cancel()
+
+        if (refresh) {
+            val content = state.content
+            val retainedContent = if (
+                content is CategoryContent.Success &&
+                content.pagination == MovieGridPagination.LOADING
+            ) {
+                content.copy(pagination = MovieGridPagination.IDLE)
+            } else {
+                content
+            }
+
+            mutableUiState.value = state.copy(
+                content = retainedContent,
+                isRefreshing = true,
+                refreshFailed = false,
+            )
+        } else {
+            nextPage = null
+            mutableUiState.value = CategoryUiState()
+        }
+
+        loadJob = viewModelScope.launch {
+            val outcome = movieLoader.load(category, FIRST_PAGE, refresh)
+            currentCoroutineContext().ensureActive()
+
+            when (outcome) {
+                is Outcome.Success -> applyFirstPage(outcome.data)
+                is Outcome.Failure -> applyFirstPageFailure(outcome.error, refresh)
+            }
+        }
+    }
+
+    private fun applyFirstPage(page: CategoryMoviePage) {
+        val movies = page.movies.distinctBy(Movie::id)
+        nextPage = nextPageAfter(FIRST_PAGE, page, movies)
+
+        mutableUiState.value = CategoryUiState(
+            content = if (movies.isEmpty()) {
+                CategoryContent.Empty
+            } else {
+                CategoryContent.Success(
+                    movies = movies,
+                    canLoadMore = nextPage != null,
+                )
+            },
+        )
+    }
+
+    private fun applyFirstPageFailure(error: MovieLoadError, refresh: Boolean) {
+        val state = mutableUiState.value
+        if (refresh && state.content is CategoryContent.Success) {
+            mutableUiState.value = state.copy(
+                isRefreshing = false,
+                refreshFailed = true,
+            )
+        } else {
+            nextPage = null
+            mutableUiState.value = CategoryUiState(
+                content = CategoryContent.Error(isOffline = error == MovieLoadError.OFFLINE),
+            )
+        }
+    }
+
+    private fun loadNextPage(retry: Boolean = false) {
+        val state = mutableUiState.value
+        val content = state.content as? CategoryContent.Success ?: return
+        val page = nextPage ?: return
+        val expected = if (retry) MovieGridPagination.ERROR else MovieGridPagination.IDLE
+        if (state.isRefreshing || content.pagination != expected) return
+
+        mutableUiState.value = state.copy(
+            content = content.copy(pagination = MovieGridPagination.LOADING),
+        )
+
+        loadJob = viewModelScope.launch {
+            val outcome = movieLoader.load(category, page, refresh = false)
+            currentCoroutineContext().ensureActive()
+
+            when (outcome) {
+                is Outcome.Success -> appendPage(page, outcome.data)
+                is Outcome.Failure -> mutableUiState.update {
+                    it.copy(content = content.copy(pagination = MovieGridPagination.ERROR))
+                }
+            }
+        }
+    }
+
+    private fun appendPage(pageNumber: Int, page: CategoryMoviePage) {
+        val content = mutableUiState.value.content as? CategoryContent.Success ?: return
+        val seen = content.movies.mapTo(mutableSetOf(), Movie::id)
+        val newMovies = page.movies.filter { seen.add(it.id) }
+        nextPage = nextPageAfter(pageNumber, page, newMovies)
+
+        mutableUiState.update {
+            it.copy(
+                content = content.copy(
+                    movies = content.movies + newMovies,
+                    pagination = MovieGridPagination.IDLE,
+                    canLoadMore = nextPage != null,
+                ),
+            )
+        }
+    }
+
+    private fun nextPageAfter(
+        pageNumber: Int,
+        page: CategoryMoviePage,
+        newMovies: List<Movie>,
+    ): Int? = if (
+        category != MovieCategory.TRENDING_THIS_WEEK &&
+        pageNumber < LAST_ALLOWED_PAGE &&
+        page.hasNextPage &&
+        newMovies.isNotEmpty()
+    ) {
+        pageNumber + 1
+    } else {
+        null
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(category: MovieCategory): CategoryViewModel
+    }
+}
