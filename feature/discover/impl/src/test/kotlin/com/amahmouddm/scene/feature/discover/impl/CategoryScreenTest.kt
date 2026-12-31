@@ -1,6 +1,6 @@
 package com.amahmouddm.scene.feature.discover.impl
 
-import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -104,9 +104,9 @@ class CategoryScreenTest {
         // Arrange
         showScreen(CategoryContent.Success(movies))
         val node = composeTestRule.onNode(
-            SemanticsMatcher.keyIsDefined(SemanticsProperties.CustomActions),
+            SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions),
         )
-        val refresh = node.fetchSemanticsNode().config[SemanticsProperties.CustomActions]
+        val refresh = node.fetchSemanticsNode().config[SemanticsActions.CustomActions]
             .single { it.label == "Refresh" }
 
         // Act
