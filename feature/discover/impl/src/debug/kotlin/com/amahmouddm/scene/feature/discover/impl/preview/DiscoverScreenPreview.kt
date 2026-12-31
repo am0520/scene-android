@@ -1,10 +1,9 @@
 package com.amahmouddm.scene.feature.discover.impl.preview
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.AndroidUiModes
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import com.amahmouddm.scene.core.designsystem.preview.CompactPreview
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.sample.sampleMovies
@@ -13,12 +12,7 @@ import com.amahmouddm.scene.feature.discover.impl.CategoryUiState
 import com.amahmouddm.scene.feature.discover.impl.DiscoverScreen
 import com.amahmouddm.scene.feature.discover.impl.DiscoverUiState
 
-@Preview(
-    name = "Discover",
-    widthDp = 411,
-    heightDp = 891,
-    uiMode = AndroidUiModes.UI_MODE_NIGHT_YES,
-)
+@CompactPreview
 @Composable
 private fun DiscoverPreview(
     @PreviewParameter(DiscoverPreviewParameterProvider::class) state: DiscoverUiState,
