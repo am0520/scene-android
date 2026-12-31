@@ -58,31 +58,13 @@ class NavigationComponentTest {
     @Before
     fun setUp() {
         composeTestRule.activityRule.scenario.onActivity { it.enableEdgeToEdge() }
-        composeTestRule.setContent {
-            AppTheme {
-                Surface(
-                    color = MaterialTheme.colorScheme.background,
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    var selectedRoute by remember { mutableStateOf<NavKey>(DiscoverNavKey) }
-                    SAppScaffold(
-                        selectedRoute = selectedRoute,
-                        showNavigation = true,
-                        onNavigate = { selectedRoute = it },
-                    ) {
-                        if (selectedRoute == FavouritesNavKey) {
-                            PlaceholderScreen(title = "Favourites", onItemClick = {})
-                        } else {
-                            Text("Discover placeholder")
-                        }
-                    }
-                }
-            }
-        }
     }
 
     @Test
     fun `compact width shows the compact bar`() {
+        // Arrange
+        setContent()
+
         // Assert
         assertBar(compact = true)
     }
@@ -90,6 +72,9 @@ class NavigationComponentTest {
     @Test
     @Config(qualifiers = "+land")
     fun `compact height alone shows the medium bar`() {
+        // Arrange
+        setContent()
+
         // Assert
         assertBar(compact = false)
     }
@@ -98,6 +83,7 @@ class NavigationComponentTest {
     @Config(qualifiers = WIDE_PORTRAIT_WINDOW)
     fun `tabletop mode replaces the rail with the medium bar`() {
         // Arrange
+        setContent()
         assertRail()
 
         // Act
@@ -111,6 +97,7 @@ class NavigationComponentTest {
     @Config(qualifiers = WIDE_PORTRAIT_WINDOW)
     fun `leaving tabletop mode restores the rail with Favourites still selected`() {
         // Arrange
+        setContent()
         setHorizontalFold(State.HALF_OPENED)
         assertBar(compact = false)
         composeTestRule.onNode(favourites).performClick().assertIsSelected()
@@ -134,16 +121,36 @@ class NavigationComponentTest {
         captureFavourites("rail")
     }
 
+    private fun setContent(initialRoute: NavKey = DiscoverNavKey) {
+        composeTestRule.setContent {
+            AppTheme {
+                Surface(
+                    color = MaterialTheme.colorScheme.background,
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    var selectedRoute by remember { mutableStateOf<NavKey>(initialRoute) }
+                    SAppScaffold(
+                        selectedRoute = selectedRoute,
+                        showNavigation = true,
+                        onNavigate = { selectedRoute = it },
+                    ) {
+                        if (selectedRoute == FavouritesNavKey) {
+                            PlaceholderScreen(title = "Favourites", onItemClick = {})
+                        } else {
+                            Text("Discover placeholder")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private fun captureFavourites(layout: String) {
         // Arrange
-        val favouritesItem = composeTestRule.onNode(favourites)
-
-        // Act
-        favouritesItem.performClick()
-        composeTestRule.waitForIdle()
+        setContent(FavouritesNavKey)
 
         // Assert
-        favouritesItem.assertIsDisplayed().assertIsSelected()
+        composeTestRule.onNode(favourites).assertIsDisplayed().assertIsSelected()
         composeTestRule.captureScreenshot(
             categories = listOf(javaClass.simpleName.removeSuffix("Test")),
             qualifiers = listOf(layout, "favourites"),
