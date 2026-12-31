@@ -34,7 +34,7 @@ runs:
       uses: actions/cache@v6
       with:
         path: ~/.m2/repository/org/robolectric/android-all-instrumented
-        key: robolectric-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', '**/robolectric.properties') }}
+        key: robolectric-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', '**/robolectric.properties', '**/SceneRobolectricConfigProvider.kt') }}
 
     # Work around HTTP 429 responses from Robolectric's default Maven Central endpoint.
     - name: Configure Robolectric Maven endpoint

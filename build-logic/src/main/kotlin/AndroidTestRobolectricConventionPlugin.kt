@@ -47,15 +47,10 @@ private fun Project.configureRobolectric(
                 )
             }
         }
-
-        sourceSets {
-            named("test") {
-                resources.directories += rootDir.resolve("config/robolectric").path
-            }
-        }
     }
 
     dependencies {
         "testImplementation"(libs.findLibrary("robolectric").get())
+        "testImplementation"(project(":core:testing:android"))
     }
 }

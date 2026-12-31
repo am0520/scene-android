@@ -13,6 +13,8 @@ import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.model.MovieCategory.NOW_PLAYING
 import com.amahmouddm.scene.core.model.MovieCategory.TOP_RATED
 import com.amahmouddm.scene.core.model.MovieCategory.TRENDING_THIS_WEEK
+import com.amahmouddm.scene.core.testing.android.REGULAR_PHONE_WINDOW
+import com.amahmouddm.scene.core.testing.android.WIDE_LANDSCAPE_WINDOW
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -21,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
+@Config(qualifiers = REGULAR_PHONE_WINDOW)
 class DiscoverScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
@@ -52,7 +55,7 @@ class DiscoverScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w1280dp-h900dp-land-mdpi")
+    @Config(qualifiers = WIDE_LANDSCAPE_WINDOW)
     fun `nine movies show eight posters and See all`() {
         // Arrange
         showScreen(NOW_PLAYING to movies(9))
