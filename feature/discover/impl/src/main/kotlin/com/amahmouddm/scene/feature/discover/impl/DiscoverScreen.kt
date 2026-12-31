@@ -83,7 +83,7 @@ internal fun DiscoverScreen(
                     )
                 },
         ) {
-            DiscoverContent(
+            DiscoverScreenContent(
                 state = state,
                 onAction = onAction,
             )
@@ -92,7 +92,7 @@ internal fun DiscoverScreen(
 }
 
 @Composable
-private fun DiscoverContent(
+private fun DiscoverScreenContent(
     state: DiscoverUiState,
     onAction: (action: DiscoverAction) -> Unit,
     modifier: Modifier = Modifier,
