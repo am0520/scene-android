@@ -1,7 +1,6 @@
 package com.amahmouddm.scene.feature.discover.impl
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,12 +9,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -29,7 +24,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -37,9 +31,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 import com.amahmouddm.scene.core.model.MovieCategory
+import com.amahmouddm.scene.core.movieui.MovieListMessage
+import com.amahmouddm.scene.core.movieui.R as MovieUiR
 
 @Composable
 internal fun DiscoverScreen(
@@ -70,7 +65,7 @@ internal fun DiscoverScreen(
             )
         },
     ) { padding ->
-        val refresh = stringResource(R.string.feature_discover_impl_refresh)
+        val refresh = stringResource(MovieUiR.string.core_movie_ui_refresh)
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
             onRefresh = { onAction(DiscoverAction.Refresh) },
@@ -102,8 +97,8 @@ private fun rememberRefreshSnackbarHostState(
 ): SnackbarHostState {
     val snackbarHostState = remember { SnackbarHostState() }
     val currentOnAction by rememberUpdatedState(onAction)
-    val refreshError = stringResource(R.string.feature_discover_impl_refresh_error)
-    val retry = stringResource(R.string.feature_discover_impl_retry)
+    val refreshError = stringResource(MovieUiR.string.core_movie_ui_refresh_error)
+    val retry = stringResource(MovieUiR.string.core_movie_ui_retry)
 
     LaunchedEffect(state.isRefreshing, state.failedRefreshCategories, refreshError, retry) {
         if (!state.isRefreshing && state.failedRefreshCategories.isNotEmpty()) {
@@ -169,9 +164,9 @@ private fun DiscoverEmpty(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    DiscoverMessage(
+    MovieListMessage(
         text = stringResource(R.string.feature_discover_impl_empty),
-        action = stringResource(R.string.feature_discover_impl_refresh),
+        action = stringResource(MovieUiR.string.core_movie_ui_refresh),
         onClick = onRefresh,
         modifier = modifier,
     )
@@ -183,15 +178,15 @@ private fun DiscoverError(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    DiscoverMessage(
+    MovieListMessage(
         text = stringResource(
             if (isOffline) {
-                R.string.feature_discover_impl_offline
+                MovieUiR.string.core_movie_ui_offline
             } else {
-                R.string.feature_discover_impl_error
+                MovieUiR.string.core_movie_ui_error
             },
         ),
-        action = stringResource(R.string.feature_discover_impl_retry),
+        action = stringResource(MovieUiR.string.core_movie_ui_retry),
         onClick = onRetry,
         modifier = modifier,
     )
@@ -226,45 +221,6 @@ private fun DiscoverSections(
                 rowState = rowStates.getValue(category),
                 onAction = onAction,
             )
-        }
-    }
-}
-
-@Composable
-private fun DiscoverMessage(
-    text: String,
-    action: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val horizontalPadding = dimensionResource(
-        DesignSystemR.dimen.core_designsystem_layout_horizontal_margin,
-    ) + dimensionResource(R.dimen.feature_discover_impl_message_extra_horizontal_padding)
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(
-                horizontal = horizontalPadding,
-                vertical = dimensionResource(
-                    R.dimen.feature_discover_impl_message_vertical_padding,
-                ),
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(
-            dimensionResource(R.dimen.feature_discover_impl_message_spacing),
-            Alignment.CenterVertically,
-        ),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-        )
-
-        Button(onClick = onClick) {
-            Text(action)
         }
     }
 }

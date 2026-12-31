@@ -19,7 +19,10 @@ internal abstract class AndroidLibraryConventionPlugin : Plugin<Project> {
                 testOptions.targetSdk = TARGET_SDK
                 defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-                resourcePrefix = path.removePrefix(":").replace(":", "_").lowercase() + "_"
+                resourcePrefix = path.removePrefix(":")
+                    .replace(":", "_")
+                    .replace("-", "_")
+                    .lowercase() + "_"
             }
 
             configureKotlinTesting()

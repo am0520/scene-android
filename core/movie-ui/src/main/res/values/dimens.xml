@@ -1,0 +1,9 @@
+<resources>
+    <dimen name="core_movie_ui_message_extra_horizontal_padding">8dp</dimen>
+    <dimen name="core_movie_ui_message_vertical_padding">24dp</dimen>
+    <dimen name="core_movie_ui_message_spacing">12dp</dimen>
+    <dimen name="core_movie_ui_movie_width">124dp</dimen>
+    <dimen name="core_movie_ui_movie_spacing">12dp</dimen>
+    <dimen name="core_movie_ui_movie_detail_spacing">4dp</dimen>
+    <dimen name="core_movie_ui_poster_icon_size">32dp</dimen>
+</resources>

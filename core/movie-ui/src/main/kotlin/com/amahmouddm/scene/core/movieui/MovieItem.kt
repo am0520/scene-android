@@ -1,4 +1,4 @@
-package com.amahmouddm.scene.feature.discover.impl
+package com.amahmouddm.scene.core.movieui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,8 +27,10 @@ import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 import com.amahmouddm.scene.core.model.Movie
 
+const val POSTER_RATIO = 2f / 3f
+
 @Composable
-internal fun MovieItem(
+fun MovieItem(
     movie: Movie,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -36,7 +38,7 @@ internal fun MovieItem(
     Column(
         modifier = modifier.clickable(onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(
-            dimensionResource(R.dimen.feature_discover_impl_movie_detail_spacing),
+            dimensionResource(R.dimen.core_movie_ui_movie_detail_spacing),
         ),
     ) {
         Poster(
@@ -49,7 +51,7 @@ internal fun MovieItem(
         Text(
             text = movie.title?.takeIf { it.isNotBlank() }
                 ?: movie.originalTitle?.takeIf { it.isNotBlank() }
-                ?: stringResource(R.string.feature_discover_impl_untitled),
+                ?: stringResource(R.string.core_movie_ui_untitled),
             style = MaterialTheme.typography.titleSmall,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -70,10 +72,10 @@ private fun Poster(
     url: String?,
     modifier: Modifier = Modifier,
 ) {
-    val icon = painterResource(R.drawable.feature_discover_impl_film)
+    val icon = painterResource(R.drawable.core_movie_ui_film)
     val background = MaterialTheme.colorScheme.surfaceContainerHigh
     val tint = MaterialTheme.colorScheme.onSurfaceVariant
-    val iconSize = dimensionResource(R.dimen.feature_discover_impl_poster_icon_size)
+    val iconSize = dimensionResource(R.dimen.core_movie_ui_poster_icon_size)
     val fallback = remember(icon, background, tint, iconSize) {
         CenteredIconPainter(
             icon = icon,

@@ -1,4 +1,4 @@
-package com.amahmouddm.scene.feature.discover.impl
+package com.amahmouddm.scene.core.movieui
 
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
@@ -36,7 +36,7 @@ class MovieItemTest {
                     movie = movie,
                     onClick = { selected = true },
                     modifier = Modifier
-                        .width(dimensionResource(R.dimen.feature_discover_impl_movie_width))
+                        .width(dimensionResource(R.dimen.core_movie_ui_movie_width))
                         .testTag("movie"),
                 )
             }
@@ -101,7 +101,7 @@ class MovieItemTest {
                     movie = movie,
                     onClick = {},
                     modifier = Modifier.width(
-                        dimensionResource(R.dimen.feature_discover_impl_movie_width),
+                        dimensionResource(R.dimen.core_movie_ui_movie_width),
                     ),
                 )
             }
