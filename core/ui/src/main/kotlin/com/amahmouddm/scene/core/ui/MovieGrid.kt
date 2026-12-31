@@ -1,4 +1,4 @@
-package com.amahmouddm.scene.core.movieui
+package com.amahmouddm.scene.core.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -44,10 +44,10 @@ fun MovieGrid(
     modifier: Modifier = Modifier,
     pagination: MovieGridPagination = MovieGridPagination.IDLE,
 ) {
-    val spacing = dimensionResource(R.dimen.core_movie_ui_movie_spacing)
+    val spacing = dimensionResource(R.dimen.core_ui_movie_spacing)
     LazyVerticalGrid(
         columns = GridCells.Adaptive(
-            minSize = dimensionResource(R.dimen.core_movie_ui_movie_width),
+            minSize = dimensionResource(R.dimen.core_ui_movie_width),
         ),
         state = gridState,
         modifier = modifier.fillMaxSize(),
@@ -83,10 +83,10 @@ fun MovieGridLoading(
     description: String,
     modifier: Modifier = Modifier,
 ) {
-    val spacing = dimensionResource(R.dimen.core_movie_ui_movie_spacing)
+    val spacing = dimensionResource(R.dimen.core_ui_movie_spacing)
     LazyVerticalGrid(
         columns = GridCells.Adaptive(
-            minSize = dimensionResource(R.dimen.core_movie_ui_movie_width),
+            minSize = dimensionResource(R.dimen.core_ui_movie_width),
         ),
         userScrollEnabled = false,
         modifier = modifier
@@ -119,24 +119,24 @@ private fun MovieGridFooter(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = dimensionResource(R.dimen.core_movie_ui_grid_vertical_padding)),
+            .padding(vertical = dimensionResource(R.dimen.core_ui_grid_vertical_padding)),
         contentAlignment = Alignment.Center,
     ) {
         when (pagination) {
             MovieGridPagination.LOADING -> {
-                val description = stringResource(R.string.core_movie_ui_loading_more)
+                val description = stringResource(R.string.core_ui_loading_more)
                 CircularProgressIndicator(
                     modifier = Modifier.semantics { contentDescription = description },
                 )
             }
 
             MovieGridPagination.ERROR -> {
-                val description = stringResource(R.string.core_movie_ui_retry_page)
+                val description = stringResource(R.string.core_ui_retry_page)
                 TextButton(
                     onClick = onRetryPage,
                     modifier = Modifier.semantics { contentDescription = description },
                 ) {
-                    Text(stringResource(R.string.core_movie_ui_retry))
+                    Text(stringResource(R.string.core_ui_retry))
                 }
             }
 
@@ -148,5 +148,5 @@ private fun MovieGridFooter(
 @Composable
 private fun movieGridPadding(): PaddingValues = PaddingValues(
     horizontal = dimensionResource(DesignSystemR.dimen.core_designsystem_layout_horizontal_margin),
-    vertical = dimensionResource(R.dimen.core_movie_ui_grid_vertical_padding),
+    vertical = dimensionResource(R.dimen.core_ui_grid_vertical_padding),
 )

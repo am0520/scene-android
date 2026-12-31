@@ -7,8 +7,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.model.MovieCategory
-import com.amahmouddm.scene.core.movieui.MovieGridPagination
 import com.amahmouddm.scene.core.sample.sampleMoviesFor
+import com.amahmouddm.scene.core.ui.MovieGridPagination
 import com.amahmouddm.scene.feature.category.impl.CategoryContent
 import com.amahmouddm.scene.feature.category.impl.CategoryScreen
 import com.amahmouddm.scene.feature.category.impl.CategoryUiState

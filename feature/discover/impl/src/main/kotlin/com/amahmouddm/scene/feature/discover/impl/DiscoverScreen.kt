@@ -33,8 +33,8 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 import com.amahmouddm.scene.core.model.MovieCategory
-import com.amahmouddm.scene.core.movieui.MovieListMessage
-import com.amahmouddm.scene.core.movieui.R as MovieUiR
+import com.amahmouddm.scene.core.ui.MovieListMessage
+import com.amahmouddm.scene.core.ui.R as UiR
 
 @Composable
 internal fun DiscoverScreen(
@@ -54,7 +54,9 @@ internal fun DiscoverScreen(
                 actions = {
                     IconButton(onClick = { onAction(DiscoverAction.About) }) {
                         Icon(
-                            painter = painterResource(R.drawable.feature_discover_impl_info),
+                            painter = painterResource(
+                                DesignSystemR.drawable.core_designsystem_info,
+                            ),
                             contentDescription = stringResource(
                                 R.string.feature_discover_impl_about,
                                 appName,
@@ -65,7 +67,7 @@ internal fun DiscoverScreen(
             )
         },
     ) { padding ->
-        val refresh = stringResource(MovieUiR.string.core_movie_ui_refresh)
+        val refresh = stringResource(UiR.string.core_ui_refresh)
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
             onRefresh = { onAction(DiscoverAction.Refresh) },
@@ -97,8 +99,8 @@ private fun rememberRefreshSnackbarHostState(
 ): SnackbarHostState {
     val snackbarHostState = remember { SnackbarHostState() }
     val currentOnAction by rememberUpdatedState(onAction)
-    val refreshError = stringResource(MovieUiR.string.core_movie_ui_refresh_error)
-    val retry = stringResource(MovieUiR.string.core_movie_ui_retry)
+    val refreshError = stringResource(UiR.string.core_ui_refresh_error)
+    val retry = stringResource(UiR.string.core_ui_retry)
 
     LaunchedEffect(state.isRefreshing, state.failedRefreshCategories, refreshError, retry) {
         if (!state.isRefreshing && state.failedRefreshCategories.isNotEmpty()) {
@@ -166,7 +168,7 @@ private fun DiscoverEmpty(
 ) {
     MovieListMessage(
         text = stringResource(R.string.feature_discover_impl_empty),
-        action = stringResource(MovieUiR.string.core_movie_ui_refresh),
+        action = stringResource(UiR.string.core_ui_refresh),
         onClick = onRefresh,
         modifier = modifier,
     )
@@ -181,12 +183,12 @@ private fun DiscoverError(
     MovieListMessage(
         text = stringResource(
             if (isOffline) {
-                MovieUiR.string.core_movie_ui_offline
+                UiR.string.core_ui_offline
             } else {
-                MovieUiR.string.core_movie_ui_error
+                UiR.string.core_ui_error
             },
         ),
-        action = stringResource(MovieUiR.string.core_movie_ui_retry),
+        action = stringResource(UiR.string.core_ui_retry),
         onClick = onRetry,
         modifier = modifier,
     )

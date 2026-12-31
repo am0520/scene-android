@@ -40,10 +40,10 @@ import androidx.compose.ui.unit.Dp
 import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 import com.amahmouddm.scene.core.model.Movie
 import com.amahmouddm.scene.core.model.MovieCategory
-import com.amahmouddm.scene.core.movieui.MovieItem
-import com.amahmouddm.scene.core.movieui.POSTER_RATIO
-import com.amahmouddm.scene.core.movieui.R as MovieUiR
-import com.amahmouddm.scene.core.movieui.titleResource
+import com.amahmouddm.scene.core.ui.MovieItem
+import com.amahmouddm.scene.core.ui.POSTER_RATIO
+import com.amahmouddm.scene.core.ui.R as UiR
+import com.amahmouddm.scene.core.ui.titleResource
 
 private const val SHIMMER_DURATION_MILLIS = 1500
 private const val SHIMMER_HIGHLIGHT_ALPHA = 0.08f
@@ -141,13 +141,13 @@ private fun MovieRow(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val movieWidth = dimensionResource(MovieUiR.dimen.core_movie_ui_movie_width)
+    val movieWidth = dimensionResource(UiR.dimen.core_ui_movie_width)
     LazyRow(
         state = rowState,
         modifier = modifier,
         contentPadding = contentPadding,
         horizontalArrangement = Arrangement.spacedBy(
-            dimensionResource(MovieUiR.dimen.core_movie_ui_movie_spacing),
+            dimensionResource(UiR.dimen.core_ui_movie_spacing),
         ),
     ) {
         items(
@@ -169,7 +169,7 @@ private fun LoadingSection(
     horizontalPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val description = stringResource(MovieUiR.string.core_movie_ui_loading, title)
+    val description = stringResource(UiR.string.core_ui_loading, title)
     val color = MaterialTheme.colorScheme.surfaceContainerHigh
     val highlight = MaterialTheme.colorScheme.onSurface.copy(alpha = SHIMMER_HIGHLIGHT_ALPHA)
     val shape = MaterialTheme.shapes.medium
@@ -182,7 +182,7 @@ private fun LoadingSection(
         ),
         label = "shimmer progress",
     )
-    val movieWidth = dimensionResource(MovieUiR.dimen.core_movie_ui_movie_width)
+    val movieWidth = dimensionResource(UiR.dimen.core_ui_movie_width)
 
     Column(
         modifier = modifier.semantics { contentDescription = description },
@@ -202,7 +202,7 @@ private fun LoadingSection(
             userScrollEnabled = false,
             contentPadding = PaddingValues(horizontal = horizontalPadding),
             horizontalArrangement = Arrangement.spacedBy(
-                dimensionResource(MovieUiR.dimen.core_movie_ui_movie_spacing),
+                dimensionResource(UiR.dimen.core_ui_movie_spacing),
             ),
         ) {
             items(PREVIEW_SIZE) {
@@ -252,7 +252,7 @@ private fun CategoryError(
             style = MaterialTheme.typography.bodyLarge,
         )
         TextButton(onClick = onRetry) {
-            Text(stringResource(MovieUiR.string.core_movie_ui_retry))
+            Text(stringResource(UiR.string.core_ui_retry))
         }
     }
 }

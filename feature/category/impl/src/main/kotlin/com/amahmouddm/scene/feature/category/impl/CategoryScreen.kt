@@ -27,12 +27,13 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 import com.amahmouddm.scene.core.model.MovieCategory
-import com.amahmouddm.scene.core.movieui.MovieGrid
-import com.amahmouddm.scene.core.movieui.MovieGridLoading
-import com.amahmouddm.scene.core.movieui.MovieListMessage
-import com.amahmouddm.scene.core.movieui.R as MovieUiR
-import com.amahmouddm.scene.core.movieui.titleResource
+import com.amahmouddm.scene.core.ui.MovieGrid
+import com.amahmouddm.scene.core.ui.MovieGridLoading
+import com.amahmouddm.scene.core.ui.MovieListMessage
+import com.amahmouddm.scene.core.ui.R as UiR
+import com.amahmouddm.scene.core.ui.titleResource
 
 @Composable
 internal fun CategoryScreen(
@@ -54,7 +55,9 @@ internal fun CategoryScreen(
                 navigationIcon = {
                     IconButton(onClick = { onAction(CategoryAction.Back) }) {
                         Icon(
-                            painter = painterResource(R.drawable.feature_category_impl_back),
+                            painter = painterResource(
+                                DesignSystemR.drawable.core_designsystem_back,
+                            ),
                             contentDescription = stringResource(
                                 R.string.feature_category_impl_back,
                             ),
@@ -64,7 +67,7 @@ internal fun CategoryScreen(
             )
         },
     ) { padding ->
-        val refresh = stringResource(MovieUiR.string.core_movie_ui_refresh)
+        val refresh = stringResource(UiR.string.core_ui_refresh)
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
             onRefresh = { onAction(CategoryAction.Refresh) },
@@ -100,24 +103,24 @@ private fun CategoryScreenContent(
 ) {
     when (content) {
         CategoryContent.Loading -> MovieGridLoading(
-            description = stringResource(MovieUiR.string.core_movie_ui_loading, title),
+            description = stringResource(UiR.string.core_ui_loading, title),
         )
 
         CategoryContent.Empty -> MovieListMessage(
             text = stringResource(R.string.feature_category_impl_empty),
-            action = stringResource(MovieUiR.string.core_movie_ui_refresh),
+            action = stringResource(UiR.string.core_ui_refresh),
             onClick = { onAction(CategoryAction.Refresh) },
         )
 
         is CategoryContent.Error -> MovieListMessage(
             text = stringResource(
                 if (content.isOffline) {
-                    MovieUiR.string.core_movie_ui_offline
+                    UiR.string.core_ui_offline
                 } else {
-                    MovieUiR.string.core_movie_ui_error
+                    UiR.string.core_ui_error
                 },
             ),
-            action = stringResource(MovieUiR.string.core_movie_ui_retry),
+            action = stringResource(UiR.string.core_ui_retry),
             onClick = { onAction(CategoryAction.Retry) },
         )
 
@@ -138,8 +141,8 @@ private fun rememberRefreshSnackbarHostState(
 ): SnackbarHostState {
     val snackbarHostState = remember { SnackbarHostState() }
     val currentOnAction by rememberUpdatedState(onAction)
-    val message = stringResource(MovieUiR.string.core_movie_ui_refresh_error)
-    val retry = stringResource(MovieUiR.string.core_movie_ui_retry)
+    val message = stringResource(UiR.string.core_ui_refresh_error)
+    val retry = stringResource(UiR.string.core_ui_retry)
 
     LaunchedEffect(state.isRefreshing, state.refreshFailed, message, retry) {
         if (!state.isRefreshing && state.refreshFailed) {

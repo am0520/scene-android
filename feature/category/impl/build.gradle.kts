@@ -12,10 +12,9 @@ dependencies {
     api(libs.androidx.compose.ui)
     api(projects.core.model)
 
-    implementation(projects.core.movieUi)
+    implementation(projects.core.designsystem)
+    implementation(projects.core.ui)
 
-    debugImplementation(projects.core.designsystem)
     debugImplementation(projects.core.sample)
-    testImplementation(projects.core.designsystem)
     testImplementation(projects.core.sample)
 }

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.amahmouddm.scene.core.movieui"
+    namespace = "com.amahmouddm.scene.core.ui"
 }
 
 dependencies {

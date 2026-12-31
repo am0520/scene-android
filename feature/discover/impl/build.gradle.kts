@@ -43,7 +43,7 @@ dependencies {
 
     implementation(projects.core.common)
     implementation(projects.core.designsystem)
-    implementation(projects.core.movieUi)
+    implementation(projects.core.ui)
     implementation(projects.data.movie)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.compose.animation.core)

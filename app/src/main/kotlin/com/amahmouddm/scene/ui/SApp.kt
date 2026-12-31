@@ -36,6 +36,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.amahmouddm.scene.R
+import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.navigation.Navigator
 import com.amahmouddm.scene.core.navigation.rememberNavigationState
@@ -191,7 +192,7 @@ private val topLevelDestinations = listOf(
     TopLevelDestination(
         route = DiscoverNavKey,
         label = DiscoverR.string.feature_discover_api_title,
-        icon = DiscoverR.drawable.feature_discover_api_explore,
+        icon = DesignSystemR.drawable.core_designsystem_explore,
     ),
     TopLevelDestination(
         route = FavouritesNavKey,

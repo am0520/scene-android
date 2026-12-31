@@ -11,9 +11,9 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.model.MovieCategory
-import com.amahmouddm.scene.core.movieui.MovieGridPagination
 import com.amahmouddm.scene.core.sample.sampleMoviesFor
 import com.amahmouddm.scene.core.testing.android.REGULAR_PHONE_WINDOW
+import com.amahmouddm.scene.core.ui.MovieGridPagination
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

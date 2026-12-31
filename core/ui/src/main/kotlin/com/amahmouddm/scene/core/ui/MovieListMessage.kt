@@ -1,4 +1,4 @@
-package com.amahmouddm.scene.core.movieui
+package com.amahmouddm.scene.core.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +25,7 @@ fun MovieListMessage(
 ) {
     val horizontalPadding = dimensionResource(
         DesignSystemR.dimen.core_designsystem_layout_horizontal_margin,
-    ) + dimensionResource(R.dimen.core_movie_ui_message_extra_horizontal_padding)
+    ) + dimensionResource(R.dimen.core_ui_message_extra_horizontal_padding)
 
     Column(
         modifier = modifier
@@ -34,12 +34,12 @@ fun MovieListMessage(
             .padding(
                 horizontal = horizontalPadding,
                 vertical = dimensionResource(
-                    R.dimen.core_movie_ui_message_vertical_padding,
+                    R.dimen.core_ui_message_vertical_padding,
                 ),
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(
-            dimensionResource(R.dimen.core_movie_ui_message_spacing),
+            dimensionResource(R.dimen.core_ui_message_spacing),
             Alignment.CenterVertically,
         ),
     ) {
