@@ -17,7 +17,7 @@ import com.amahmouddm.scene.core.model.MovieCategory.NOW_PLAYING
 import com.amahmouddm.scene.core.model.MovieCategory.TOP_RATED
 import com.amahmouddm.scene.core.model.MovieCategory.TRENDING_THIS_WEEK
 import com.amahmouddm.scene.core.network.TestNetworkEngine
-import com.amahmouddm.scene.core.testing.WIDE_PORTRAIT_WINDOW
+import com.amahmouddm.scene.core.testing.android.WIDE_PORTRAIT_WINDOW
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication

@@ -11,8 +11,9 @@ import com.amahmouddm.scene.core.model.MovieCategory.NOW_PLAYING
 import com.amahmouddm.scene.core.model.MovieCategory.TOP_RATED
 import com.amahmouddm.scene.core.model.MovieCategory.TRENDING_THIS_WEEK
 import com.amahmouddm.scene.core.sample.sampleMovies
-import com.amahmouddm.scene.core.screenshottesting.captureScreenshot
-import com.amahmouddm.scene.core.testing.WIDE_PORTRAIT_WINDOW
+import com.amahmouddm.scene.core.testing.android.REGULAR_PHONE_WINDOW
+import com.amahmouddm.scene.core.testing.android.WIDE_PORTRAIT_WINDOW
+import com.amahmouddm.scene.core.testing.screenshot.captureScreenshot
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,6 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 private const val SHIMMER_FRAME_MILLIS = 750L
 
 @RunWith(AndroidJUnit4::class)
+@Config(qualifiers = REGULAR_PHONE_WINDOW)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DiscoverScreenScreenshotTest {
     @get:Rule

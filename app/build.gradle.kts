@@ -38,7 +38,6 @@ dependencies {
     testImplementation(libs.androidx.window.testing)
     testImplementation(libs.hilt.android.testing)
     testImplementation(testFixtures(projects.core.network))
-    testImplementation(projects.core.testing)
     testImplementation(projects.core.sample)
     testImplementation(testFixtures(projects.data.movie))
     testImplementation(libs.kotlinx.serialization.json)

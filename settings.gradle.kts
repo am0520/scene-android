@@ -40,8 +40,9 @@ include(":feature:discover:impl")
 
 include(":data:movie")
 
-include(":core:testing")
-include(":core:screenshot-testing")
+include(":core:testing:coroutines")
+include(":core:testing:android")
+include(":core:testing:screenshot")
 include(":core:common")
 include(":core:model")
 include(":core:sample")

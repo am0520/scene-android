@@ -30,8 +30,9 @@ import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
-import com.amahmouddm.scene.core.screenshottesting.captureScreenshot
-import com.amahmouddm.scene.core.testing.WIDE_PORTRAIT_WINDOW
+import com.amahmouddm.scene.core.testing.android.REGULAR_PHONE_WINDOW
+import com.amahmouddm.scene.core.testing.android.WIDE_PORTRAIT_WINDOW
+import com.amahmouddm.scene.core.testing.screenshot.captureScreenshot
 import com.amahmouddm.scene.feature.discover.api.DiscoverNavKey
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -42,7 +43,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
-@Config(application = Application::class)
+@Config(application = Application::class, qualifiers = REGULAR_PHONE_WINDOW)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NavigationComponentTest {
     // Install the window tracker before the activity starts collecting posture changes.
