@@ -32,7 +32,6 @@ internal fun Project.configureAndroidUi(
     dependencies {
         "implementation"(libs.findLibrary("androidx.compose.material3").get())
 
-        "testImplementation"(libs.findLibrary("androidx.espresso").get())
         "testImplementation"(project(":core:screenshot-testing"))
     }
 }
