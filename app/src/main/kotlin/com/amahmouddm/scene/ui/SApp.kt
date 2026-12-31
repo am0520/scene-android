@@ -69,9 +69,9 @@ internal fun SApp(
             }
 
             val entryProvider = remember(navigator, entryBuilders) {
-                entryProvider {
+                entryProvider<NavKey> {
                     entryBuilders.forEach { builder ->
-                        builder.build(this, navigator)
+                        builder(this, navigator)
                     }
                 }
             }
