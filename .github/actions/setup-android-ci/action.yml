@@ -41,4 +41,3 @@ runs:
       id: robolectric
       shell: bash
       run: echo 'java-options=-Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2' >> "$GITHUB_OUTPUT"
-
