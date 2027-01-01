@@ -346,10 +346,10 @@ class CategoryViewModelTest {
         runCurrent()
 
         // Act
-        for (page in 2..500) {
+        for (pageNumber in 2..500) {
             viewModel.onAction(CategoryAction.LoadNextPage)
             runCurrent()
-            loader.succeed(page - 1, listOf(Movie(page)), hasNextPage = true)
+            loader.succeed(pageNumber - 1, listOf(Movie(pageNumber)), hasNextPage = true)
             runCurrent()
         }
         viewModel.onAction(CategoryAction.LoadNextPage)

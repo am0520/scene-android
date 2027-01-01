@@ -19,8 +19,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private const val FIRST_PAGE = 1
-private const val LAST_ALLOWED_PAGE = 500
+private const val FIRST_PAGE_NUMBER = 1
+private const val LAST_ALLOWED_PAGE_NUMBER = 500
 
 @HiltViewModel(assistedFactory = CategoryViewModel.Factory::class)
 internal class CategoryViewModel @AssistedInject constructor(
@@ -31,7 +31,7 @@ internal class CategoryViewModel @AssistedInject constructor(
     val uiState = mutableUiState.asStateFlow()
 
     private var loadJob: Job? = null
-    private var nextPage: Int? = null
+    private var nextPageNumber: Int? = null
 
     init {
         loadFirstPage()
@@ -87,12 +87,12 @@ internal class CategoryViewModel @AssistedInject constructor(
             )
         } else {
             // Start a fresh initial load.
-            nextPage = null
+            nextPageNumber = null
             mutableUiState.value = CategoryUiState()
         }
 
         loadJob = viewModelScope.launch {
-            val outcome = movieLoader.load(category, FIRST_PAGE, isRefresh)
+            val outcome = movieLoader.load(category, FIRST_PAGE_NUMBER, isRefresh)
             currentCoroutineContext().ensureActive()
 
             when (outcome) {
@@ -104,7 +104,7 @@ internal class CategoryViewModel @AssistedInject constructor(
 
     private fun applyFirstPage(page: CategoryMoviePage) {
         val movies = page.movies.distinctBy(Movie::id)
-        nextPage = nextPageAfter(FIRST_PAGE, page, movies)
+        nextPageNumber = nextPageNumberAfter(FIRST_PAGE_NUMBER, page, movies)
 
         mutableUiState.value = CategoryUiState(
             content = if (movies.isEmpty()) {
@@ -112,7 +112,7 @@ internal class CategoryViewModel @AssistedInject constructor(
             } else {
                 CategoryContent.Success(
                     movies = movies,
-                    canLoadMore = nextPage != null,
+                    canLoadMore = nextPageNumber != null,
                 )
             },
         )
@@ -126,7 +126,7 @@ internal class CategoryViewModel @AssistedInject constructor(
                 refreshFailed = true,
             )
         } else {
-            nextPage = null
+            nextPageNumber = null
             mutableUiState.value = CategoryUiState(
                 content = CategoryContent.Error(isOffline = error == MovieLoadError.OFFLINE),
             )
@@ -136,7 +136,7 @@ internal class CategoryViewModel @AssistedInject constructor(
     private fun loadNextPage(isRetry: Boolean = false) {
         val state = mutableUiState.value
         val content = state.content as? CategoryContent.Success ?: return
-        val pageNumber = nextPage ?: return
+        val pageNumber = nextPageNumber ?: return
         val expected = if (isRetry) MovieGridPagination.ERROR else MovieGridPagination.IDLE
         if (state.isRefreshing || content.pagination != expected) return
 
@@ -161,26 +161,26 @@ internal class CategoryViewModel @AssistedInject constructor(
         val content = mutableUiState.value.content as? CategoryContent.Success ?: return
         val seen = content.movies.mapTo(mutableSetOf(), Movie::id)
         val newMovies = page.movies.filter { seen.add(it.id) }
-        nextPage = nextPageAfter(pageNumber, page, newMovies)
+        nextPageNumber = nextPageNumberAfter(pageNumber, page, newMovies)
 
         mutableUiState.update {
             it.copy(
                 content = content.copy(
                     movies = content.movies + newMovies,
                     pagination = MovieGridPagination.IDLE,
-                    canLoadMore = nextPage != null,
+                    canLoadMore = nextPageNumber != null,
                 ),
             )
         }
     }
 
-    private fun nextPageAfter(
+    private fun nextPageNumberAfter(
         pageNumber: Int,
         page: CategoryMoviePage,
         newMovies: List<Movie>,
     ): Int? = if (
         category != MovieCategory.TRENDING_THIS_WEEK &&
-        pageNumber < LAST_ALLOWED_PAGE &&
+        pageNumber < LAST_ALLOWED_PAGE_NUMBER &&
         page.hasNextPage &&
         newMovies.isNotEmpty()
     ) {
