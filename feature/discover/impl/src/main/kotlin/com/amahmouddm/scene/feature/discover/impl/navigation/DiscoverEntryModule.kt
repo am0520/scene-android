@@ -12,7 +12,7 @@ import dagger.multibindings.IntoSet
 
 @Module
 @InstallIn(ActivityComponent::class)
-object DiscoverEntryModule {
+internal object DiscoverEntryModule {
     @Provides
     @IntoSet
     fun provideDiscoverEntry(): EntryBuilder = { navigator ->

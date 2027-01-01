@@ -11,12 +11,14 @@ internal data class CategoryUiState(
 
 internal sealed interface CategoryContent {
     data object Loading : CategoryContent
-    data object Empty : CategoryContent
-    data class Error(val isOffline: Boolean = false) : CategoryContent
 
     data class Success(
         val movies: List<Movie>,
         val pagination: MovieGridPagination = MovieGridPagination.IDLE,
         val canLoadMore: Boolean = false,
     ) : CategoryContent
+
+    data object Empty : CategoryContent
+
+    data class Error(val isOffline: Boolean = false) : CategoryContent
 }

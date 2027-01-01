@@ -58,12 +58,6 @@ internal fun CategorySection(
             modifier = modifier,
         )
 
-        is CategoryUiState.Error -> CategoryError(
-            title = title,
-            onRetry = { onAction(DiscoverAction.Retry(category)) },
-            modifier = modifier.then(headerModifier),
-        )
-
         is CategoryUiState.Content -> Column(
             modifier = modifier,
             verticalArrangement = Arrangement.spacedBy(
@@ -84,6 +78,12 @@ internal fun CategorySection(
                 contentPadding = rowPadding,
             )
         }
+
+        is CategoryUiState.Error -> CategoryError(
+            title = title,
+            onRetry = { onAction(DiscoverAction.Retry(category)) },
+            modifier = modifier.then(headerModifier),
+        )
     }
 }
 

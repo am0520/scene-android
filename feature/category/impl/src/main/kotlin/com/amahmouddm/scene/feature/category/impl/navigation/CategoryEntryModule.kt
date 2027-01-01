@@ -11,7 +11,7 @@ import dagger.multibindings.IntoSet
 
 @Module
 @InstallIn(ActivityComponent::class)
-object CategoryEntryModule {
+internal object CategoryEntryModule {
     @Provides
     @IntoSet
     fun provideCategoryEntry(): EntryBuilder = { navigator ->

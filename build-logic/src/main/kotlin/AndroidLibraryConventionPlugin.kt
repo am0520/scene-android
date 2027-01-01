@@ -19,7 +19,6 @@ internal abstract class AndroidLibraryConventionPlugin : Plugin<Project> {
                 testOptions.targetSdk = TARGET_SDK
                 defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-                // Reserve underscores for module path boundaries.
                 resourcePrefix = path.removePrefix(":")
                     .replace(":", "_")
                     .replace("-", "")

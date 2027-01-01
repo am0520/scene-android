@@ -118,6 +118,14 @@ private fun CategoryScreenContent(
             description = stringResource(UiR.string.core_ui_loading, title),
         )
 
+        is CategoryContent.Success -> MovieGrid(
+            movies = content.movies,
+            gridState = gridState,
+            pagination = content.pagination,
+            onMovieClick = { onAction(CategoryAction.OpenMovie(it)) },
+            onRetryPage = { onAction(CategoryAction.RetryNextPage) },
+        )
+
         CategoryContent.Empty -> MovieListMessage(
             text = stringResource(R.string.feature_category_impl_empty),
             action = stringResource(UiR.string.core_ui_refresh),
@@ -134,14 +142,6 @@ private fun CategoryScreenContent(
             ),
             action = stringResource(UiR.string.core_ui_retry),
             onClick = { onAction(CategoryAction.RetryInitialLoad) },
-        )
-
-        is CategoryContent.Success -> MovieGrid(
-            movies = content.movies,
-            gridState = gridState,
-            pagination = content.pagination,
-            onMovieClick = { onAction(CategoryAction.OpenMovie(it)) },
-            onRetryPage = { onAction(CategoryAction.RetryNextPage) },
         )
     }
 }
