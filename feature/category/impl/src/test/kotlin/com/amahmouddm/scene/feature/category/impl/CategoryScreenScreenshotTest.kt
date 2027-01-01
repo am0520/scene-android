@@ -11,14 +11,13 @@ import com.amahmouddm.scene.core.sample.sampleMoviesFor
 import com.amahmouddm.scene.core.testing.android.REGULAR_PHONE_WINDOW
 import com.amahmouddm.scene.core.testing.android.WIDE_PORTRAIT_WINDOW
 import com.amahmouddm.scene.core.testing.screenshot.captureScreenshot
+import com.amahmouddm.scene.core.testing.screenshot.settleAnimation
 import com.amahmouddm.scene.core.ui.MovieGridPagination
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-
-private const val ANIMATION_FRAME_MILLIS = 750L
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = REGULAR_PHONE_WINDOW)
@@ -58,7 +57,7 @@ class CategoryScreenScreenshotTest {
         showScreen(CategoryContent.Loading)
 
         // Act
-        settleAnimation()
+        composeTestRule.settleAnimation()
 
         // Assert
         composeTestRule.onNodeWithContentDescription("Loading Top Rated").assertIsDisplayed()
@@ -111,7 +110,7 @@ class CategoryScreenScreenshotTest {
         )
 
         // Act
-        settleAnimation()
+        composeTestRule.settleAnimation()
 
         // Assert
         assertMovieContent()
@@ -146,7 +145,7 @@ class CategoryScreenScreenshotTest {
         )
 
         // Act
-        settleAnimation()
+        composeTestRule.settleAnimation()
 
         // Assert
         assertMovieContent()
@@ -173,12 +172,6 @@ class CategoryScreenScreenshotTest {
     private fun assertMovieContent() {
         composeTestRule.onNodeWithText("Top Rated").assertIsDisplayed()
         composeTestRule.onNodeWithText(checkNotNull(movies.first().title)).assertIsDisplayed()
-    }
-
-    private fun settleAnimation() {
-        composeTestRule.mainClock.advanceTimeByFrame()
-        composeTestRule.mainClock.advanceTimeBy(ANIMATION_FRAME_MILLIS)
-        composeTestRule.waitForIdle()
     }
 
     private fun capture(window: String, state: String) {
