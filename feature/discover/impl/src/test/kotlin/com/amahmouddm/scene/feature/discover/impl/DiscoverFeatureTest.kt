@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.amahmouddm.scene.core.common.result.Outcome
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
 import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.model.MovieCategory.NOW_PLAYING
@@ -18,6 +19,8 @@ import com.amahmouddm.scene.core.model.MovieCategory.TOP_RATED
 import com.amahmouddm.scene.core.model.MovieCategory.TRENDING_THIS_WEEK
 import com.amahmouddm.scene.core.network.TestNetworkEngine
 import com.amahmouddm.scene.core.testing.android.WIDE_PORTRAIT_WINDOW
+import com.amahmouddm.scene.data.movie.MoviePage
+import com.amahmouddm.scene.data.movie.MovieRepository
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -29,6 +32,7 @@ import io.ktor.http.headersOf
 import java.net.UnknownHostException
 import javax.inject.Inject
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -42,6 +46,9 @@ import org.robolectric.annotation.Config
 class DiscoverFeatureTest {
     @Inject
     lateinit var server: TestNetworkEngine
+    @Inject
+    lateinit var repository: MovieRepository
+
     private val jsonHeaders = headersOf(
         HttpHeaders.ContentType,
         ContentType.Application.Json.toString(),
@@ -188,6 +195,33 @@ class DiscoverFeatureTest {
         composeTestRule.onNodeWithText("Playing original").assertDoesNotExist()
         composeTestRule.onNodeWithText("Couldn’t refresh movies.").assertDoesNotExist()
         assertRequests(trending = 2, playing = 3, topRated = 2)
+    }
+
+    @Test
+    fun `shared first page reuse and refresh update Discover without another initial request`() {
+        // Arrange
+        enqueueMovies("original")
+        enqueueMovie(TOP_RATED, "Top rated updated")
+        showDiscover()
+        waitForText("Trending original", "Playing original", "Top rated original")
+
+        // Act
+        val reused = runBlocking { repository.getMoviePage(TOP_RATED) }
+
+        // Assert
+        val page = (reused as Outcome.Success<MoviePage>).data
+        assertEquals("Top rated original", page.movies.single().title)
+        assertRequests(trending = 1, playing = 1, topRated = 1)
+
+        // Act
+        runBlocking { repository.getMoviePage(category = TOP_RATED, isRefresh = true) }
+        waitForText("Top rated updated")
+
+        // Assert
+        composeTestRule.onNodeWithText("Top rated original").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Trending original").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Playing original").assertIsDisplayed()
+        assertRequests(trending = 1, playing = 1, topRated = 2)
     }
 
     private fun showDiscover(onMovieClick: (Int) -> Unit = {}) {

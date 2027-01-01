@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.amahmouddm.scene.core.common.result.Outcome
 import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.model.MovieLoadError
+import com.amahmouddm.scene.data.movie.MoviePage
 import com.amahmouddm.scene.data.movie.MovieRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -13,6 +14,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
@@ -26,6 +28,7 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
     private val categoryJobs = mutableMapOf<MovieCategory, Job>()
 
     init {
+        observeFirstPages()
         loadCategories(MovieCategory.entries)
     }
 
@@ -45,6 +48,18 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
             }
 
             DiscoverAction.About, is DiscoverAction.SeeAll, is DiscoverAction.OpenMovie -> Unit
+        }
+    }
+
+    private fun observeFirstPages() {
+        MovieCategory.entries.forEach { category ->
+            viewModelScope.launch {
+                repository.observeFirstPage(category).filterNotNull().collect { page ->
+                    mutableUiState.update { state ->
+                        state.withPage(category, page)
+                    }
+                }
+            }
         }
     }
 
@@ -83,14 +98,14 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
         }
 
         return viewModelScope.launch {
-            val outcome = repository.getMovies(category)
+            val outcome = repository.getMoviePage(category = category, isRefresh = refreshing)
             currentCoroutineContext().ensureActive()
 
             mutableUiState.update { state ->
                 when (outcome) {
-                    is Outcome.Success -> state.copy(
-                        categories = state.categories +
-                            (category to CategoryUiState.Content(outcome.data)),
+                    is Outcome.Success -> state.withPage(
+                        category = category,
+                        page = repository.observeFirstPage(category).value ?: outcome.data,
                     )
 
                     is Outcome.Failure -> state.onLoadFailure(category, outcome.error, refreshing)
@@ -98,6 +113,13 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
             }
         }.also { categoryJobs[category] = it }
     }
+
+    private fun DiscoverUiState.withPage(
+        category: MovieCategory,
+        page: MoviePage,
+    ): DiscoverUiState = copy(
+        categories = categories + (category to CategoryUiState.Content(page.movies)),
+    )
 
     private fun DiscoverUiState.onLoadFailure(
         category: MovieCategory,

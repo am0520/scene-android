@@ -9,8 +9,9 @@ import com.amahmouddm.scene.core.model.MovieCategory.TRENDING_THIS_WEEK
 import com.amahmouddm.scene.core.model.MovieLoadError
 import com.amahmouddm.scene.core.testing.coroutines.rule.MainDispatcherRule
 import com.amahmouddm.scene.core.ui.MovieGridPagination
-import com.amahmouddm.scene.feature.category.impl.fake.FakeCategoryMovieLoader
-import com.amahmouddm.scene.feature.category.impl.fake.FakeCategoryMovieLoader.Request
+import com.amahmouddm.scene.data.movie.MoviePage
+import com.amahmouddm.scene.feature.category.impl.fake.FakePagedMovieRepository
+import com.amahmouddm.scene.feature.category.impl.fake.FakePagedMovieRepository.Request
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runCurrent
@@ -37,31 +38,31 @@ class CategoryViewModelTest {
     @Test
     fun `uses the full first response in source order`() = runTest {
         // Arrange
-        val loader = FakeCategoryMovieLoader()
-        val viewModel = createViewModel(TOP_RATED, loader)
+        val repository = FakePagedMovieRepository()
+        val viewModel = createViewModel(TOP_RATED, repository)
         runCurrent()
 
         // Assert
         assertEquals(CategoryContent.Loading, viewModel.uiState.value.content)
-        assertEquals(listOf(Request(TOP_RATED, 1, false)), loader.requests)
+        assertEquals(listOf(Request(TOP_RATED, 1, false)), repository.requests)
 
         // Act
-        loader.succeed(0, (1..20).map { Movie(it) }, hasNextPage = true)
+        repository.succeed(0, (1..20).map { Movie(it) }, hasNextPage = true)
         runCurrent()
 
         // Assert
         assertEquals((1..20).toList(), viewModel.movieIds())
         assertTrue(viewModel.content().canLoadMore)
-        assertEquals(1, loader.requests.size)
+        assertEquals(1, repository.requests.size)
     }
 
     @Test
     fun `Trending stops after one weekly response`() = runTest {
         // Arrange
-        val loader = FakeCategoryMovieLoader()
-        val viewModel = createViewModel(TRENDING_THIS_WEEK, loader)
+        val repository = FakePagedMovieRepository()
+        val viewModel = createViewModel(TRENDING_THIS_WEEK, repository)
         runCurrent()
-        loader.succeed(0, listOf(Movie(1)), hasNextPage = true)
+        repository.succeed(0, listOf(Movie(1)), hasNextPage = true)
         runCurrent()
 
         // Act
@@ -70,17 +71,17 @@ class CategoryViewModelTest {
 
         // Assert
         assertFalse(viewModel.content().canLoadMore)
-        assertEquals(listOf(Request(TRENDING_THIS_WEEK, 1, false)), loader.requests)
+        assertEquals(listOf(Request(TRENDING_THIS_WEEK, 1, false)), repository.requests)
     }
 
     @Test
     fun `paged categories request the next page`() = runTest {
         // Arrange
         listOf(NOW_PLAYING, TOP_RATED).forEach { category ->
-            val loader = FakeCategoryMovieLoader()
-            val viewModel = createViewModel(category, loader)
+            val repository = FakePagedMovieRepository()
+            val viewModel = createViewModel(category, repository)
             runCurrent()
-            loader.succeed(0, listOf(Movie(1)), hasNextPage = true)
+            repository.succeed(0, listOf(Movie(1)), hasNextPage = true)
             runCurrent()
 
             // Act
@@ -91,11 +92,11 @@ class CategoryViewModelTest {
             // Assert
             assertEquals(
                 listOf(Request(category, 1, false), Request(category, 2, false)),
-                loader.requests,
+                repository.requests,
             )
             assertEquals(MovieGridPagination.LOADING, viewModel.content().pagination)
 
-            loader.succeed(1, listOf(Movie(2)))
+            repository.succeed(1, listOf(Movie(2)))
             runCurrent()
             assertEquals(listOf(1, 2), viewModel.movieIds())
             assertFalse(viewModel.content().canLoadMore)
@@ -105,23 +106,23 @@ class CategoryViewModelTest {
     @Test
     fun `empty first response stays empty until refreshed`() = runTest {
         // Arrange
-        val loader = FakeCategoryMovieLoader()
-        val viewModel = createViewModel(TOP_RATED, loader)
+        val repository = FakePagedMovieRepository()
+        val viewModel = createViewModel(TOP_RATED, repository)
         runCurrent()
-        loader.succeed(0, emptyList(), hasNextPage = true)
+        repository.succeed(0, emptyList(), hasNextPage = true)
         runCurrent()
         assertEquals(CategoryContent.Empty, viewModel.uiState.value.content)
 
         // Act
         viewModel.onAction(CategoryAction.Refresh)
         runCurrent()
-        loader.succeed(1, listOf(Movie(1)))
+        repository.succeed(1, listOf(Movie(1)))
         runCurrent()
 
         // Assert
         assertEquals(
             listOf(Request(TOP_RATED, 1, false), Request(TOP_RATED, 1, true)),
-            loader.requests,
+            repository.requests,
         )
         assertEquals(listOf(1), viewModel.movieIds())
         assertFalse(viewModel.uiState.value.isRefreshing)
@@ -130,10 +131,10 @@ class CategoryViewModelTest {
     @Test
     fun `Retry requests the same category after an initial failure`() = runTest {
         // Arrange
-        val loader = FakeCategoryMovieLoader()
-        val viewModel = createViewModel(NOW_PLAYING, loader)
+        val repository = FakePagedMovieRepository()
+        val viewModel = createViewModel(NOW_PLAYING, repository)
         runCurrent()
-        loader.fail(0, MovieLoadError.OFFLINE)
+        repository.fail(0, MovieLoadError.OFFLINE)
         runCurrent()
         assertEquals(CategoryContent.Error(isOffline = true), viewModel.uiState.value.content)
 
@@ -141,27 +142,27 @@ class CategoryViewModelTest {
         viewModel.onAction(CategoryAction.RetryInitialLoad)
         runCurrent()
         assertEquals(CategoryContent.Loading, viewModel.uiState.value.content)
-        loader.succeed(1, listOf(Movie(2)))
+        repository.succeed(1, listOf(Movie(2)))
         runCurrent()
 
         // Assert
-        assertEquals(List(2) { Request(NOW_PLAYING, 1, false) }, loader.requests)
+        assertEquals(List(2) { Request(NOW_PLAYING, 1, false) }, repository.requests)
         assertEquals(listOf(2), viewModel.movieIds())
     }
 
     @Test
     fun `overlapping pages append only new movies in order`() = runTest {
         // Arrange
-        val loader = FakeCategoryMovieLoader()
-        val viewModel = createViewModel(TOP_RATED, loader)
+        val repository = FakePagedMovieRepository()
+        val viewModel = createViewModel(TOP_RATED, repository)
         runCurrent()
-        loader.succeed(0, listOf(Movie(1), Movie(2)), hasNextPage = true)
+        repository.succeed(0, listOf(Movie(1), Movie(2)), hasNextPage = true)
         runCurrent()
 
         // Act
         viewModel.onAction(CategoryAction.LoadNextPage)
         runCurrent()
-        loader.succeed(1, listOf(Movie(2), Movie(4), Movie(3), Movie(4)), hasNextPage = true)
+        repository.succeed(1, listOf(Movie(2), Movie(4), Movie(3), Movie(4)), hasNextPage = true)
         runCurrent()
 
         // Assert
@@ -172,14 +173,14 @@ class CategoryViewModelTest {
     @Test
     fun `Retry requests only the failed page`() = runTest {
         // Arrange
-        val loader = FakeCategoryMovieLoader()
-        val viewModel = createViewModel(TOP_RATED, loader)
+        val repository = FakePagedMovieRepository()
+        val viewModel = createViewModel(TOP_RATED, repository)
         runCurrent()
-        loader.succeed(0, listOf(Movie(1)), hasNextPage = true)
+        repository.succeed(0, listOf(Movie(1)), hasNextPage = true)
         runCurrent()
         viewModel.onAction(CategoryAction.LoadNextPage)
         runCurrent()
-        loader.fail(1, MovieLoadError.OTHER)
+        repository.fail(1, MovieLoadError.OTHER)
         runCurrent()
         assertEquals(MovieGridPagination.ERROR, viewModel.content().pagination)
         assertEquals(listOf(1), viewModel.movieIds())
@@ -188,7 +189,7 @@ class CategoryViewModelTest {
         viewModel.onAction(CategoryAction.LoadNextPage)
         viewModel.onAction(CategoryAction.RetryNextPage)
         runCurrent()
-        loader.succeed(2, listOf(Movie(2)))
+        repository.succeed(2, listOf(Movie(2)))
         runCurrent()
 
         // Assert
@@ -198,7 +199,7 @@ class CategoryViewModelTest {
                 Request(TOP_RATED, 2, false),
                 Request(TOP_RATED, 2, false),
             ),
-            loader.requests,
+            repository.requests,
         )
         assertEquals(listOf(1, 2), viewModel.movieIds())
     }
@@ -206,40 +207,40 @@ class CategoryViewModelTest {
     @Test
     fun `refresh discards outdated pages`() = runTest {
         // Arrange
-        val loader = FakeCategoryMovieLoader()
-        val viewModel = createViewModel(TOP_RATED, loader)
+        val repository = FakePagedMovieRepository()
+        val viewModel = createViewModel(TOP_RATED, repository)
         runCurrent()
-        loader.succeed(0, listOf(Movie(1)), hasNextPage = true)
+        repository.succeed(0, listOf(Movie(1)), hasNextPage = true)
         runCurrent()
         viewModel.onAction(CategoryAction.LoadNextPage)
         runCurrent()
-        loader.succeed(1, listOf(Movie(2)), hasNextPage = true)
+        repository.succeed(1, listOf(Movie(2)), hasNextPage = true)
         runCurrent()
 
         // Act
         viewModel.onAction(CategoryAction.Refresh)
         runCurrent()
         assertEquals(listOf(1, 2), viewModel.movieIds())
-        loader.succeed(2, listOf(Movie(3)), hasNextPage = true)
+        repository.succeed(2, listOf(Movie(3)), hasNextPage = true)
         runCurrent()
         viewModel.onAction(CategoryAction.LoadNextPage)
         runCurrent()
 
         // Assert
         assertEquals(listOf(3), viewModel.movieIds())
-        assertEquals(Request(TOP_RATED, 1, true), loader.requests[2])
-        assertEquals(Request(TOP_RATED, 2, false), loader.requests[3])
-        loader.succeed(3, listOf(Movie(4)))
+        assertEquals(Request(TOP_RATED, 1, true), repository.requests[2])
+        assertEquals(Request(TOP_RATED, 2, false), repository.requests[3])
+        repository.succeed(3, listOf(Movie(4)))
         runCurrent()
     }
 
     @Test
     fun `refresh cancels a pending page request`() = runTest {
         // Arrange
-        val loader = FakeCategoryMovieLoader()
-        val viewModel = createViewModel(TOP_RATED, loader)
+        val repository = FakePagedMovieRepository()
+        val viewModel = createViewModel(TOP_RATED, repository)
         runCurrent()
-        loader.succeed(0, listOf(Movie(1)), hasNextPage = true)
+        repository.succeed(0, listOf(Movie(1)), hasNextPage = true)
         runCurrent()
         viewModel.onAction(CategoryAction.LoadNextPage)
         runCurrent()
@@ -247,8 +248,8 @@ class CategoryViewModelTest {
         // Act
         viewModel.onAction(CategoryAction.Refresh)
         runCurrent()
-        loader.succeed(1, listOf(Movie(2)), hasNextPage = true)
-        loader.succeed(2, listOf(Movie(3)))
+        repository.succeed(1, listOf(Movie(2)), hasNextPage = true)
+        repository.succeed(2, listOf(Movie(3)))
         runCurrent()
 
         // Assert
@@ -260,14 +261,14 @@ class CategoryViewModelTest {
     @Test
     fun `failed refresh keeps movies until Retry succeeds`() = runTest {
         // Arrange
-        val loader = FakeCategoryMovieLoader()
-        val viewModel = createViewModel(TOP_RATED, loader)
+        val repository = FakePagedMovieRepository()
+        val viewModel = createViewModel(TOP_RATED, repository)
         runCurrent()
-        loader.succeed(0, listOf(Movie(1)), hasNextPage = true)
+        repository.succeed(0, listOf(Movie(1)), hasNextPage = true)
         runCurrent()
         viewModel.onAction(CategoryAction.Refresh)
         runCurrent()
-        loader.fail(1, MovieLoadError.OTHER)
+        repository.fail(1, MovieLoadError.OTHER)
         runCurrent()
 
         // Assert
@@ -278,11 +279,11 @@ class CategoryViewModelTest {
         // Act
         viewModel.onAction(CategoryAction.RetryRefresh)
         runCurrent()
-        loader.succeed(2, listOf(Movie(3)))
+        repository.succeed(2, listOf(Movie(3)))
         runCurrent()
 
         // Assert
-        assertEquals(Request(TOP_RATED, 1, true), loader.requests.last())
+        assertEquals(Request(TOP_RATED, 1, true), repository.requests.last())
         assertEquals(listOf(3), viewModel.movieIds())
         assertFalse(viewModel.uiState.value.refreshFailed)
     }
@@ -290,14 +291,14 @@ class CategoryViewModelTest {
     @Test
     fun `dismissal clears the refresh failure without removing movies`() = runTest {
         // Arrange
-        val loader = FakeCategoryMovieLoader()
-        val viewModel = createViewModel(TOP_RATED, loader)
+        val repository = FakePagedMovieRepository()
+        val viewModel = createViewModel(TOP_RATED, repository)
         runCurrent()
-        loader.succeed(0, listOf(Movie(1)))
+        repository.succeed(0, listOf(Movie(1)))
         runCurrent()
         viewModel.onAction(CategoryAction.Refresh)
         runCurrent()
-        loader.fail(1, MovieLoadError.OTHER)
+        repository.fail(1, MovieLoadError.OTHER)
         runCurrent()
 
         // Act
@@ -312,18 +313,18 @@ class CategoryViewModelTest {
     fun `last empty and repeated pages prevent further requests`() = runTest {
         // Arrange
         listOf(
-            CategoryMoviePage(listOf(Movie(2)), hasNextPage = false),
-            CategoryMoviePage(emptyList(), hasNextPage = true),
-            CategoryMoviePage(listOf(Movie(1)), hasNextPage = true),
+            MoviePage(listOf(Movie(2)), hasNextPage = false),
+            MoviePage(emptyList(), hasNextPage = true),
+            MoviePage(listOf(Movie(1)), hasNextPage = true),
         ).forEach { lastPage ->
-            val loader = FakeCategoryMovieLoader()
-            val viewModel = createViewModel(TOP_RATED, loader)
+            val repository = FakePagedMovieRepository()
+            val viewModel = createViewModel(TOP_RATED, repository)
             runCurrent()
-            loader.succeed(0, listOf(Movie(1)), hasNextPage = true)
+            repository.succeed(0, listOf(Movie(1)), hasNextPage = true)
             runCurrent()
             viewModel.onAction(CategoryAction.LoadNextPage)
             runCurrent()
-            loader.succeed(1, lastPage.movies, lastPage.hasNextPage)
+            repository.succeed(1, lastPage.movies, lastPage.hasNextPage)
             runCurrent()
 
             // Act
@@ -331,7 +332,7 @@ class CategoryViewModelTest {
             runCurrent()
 
             // Assert
-            assertEquals(2, loader.requests.size)
+            assertEquals(2, repository.requests.size)
             assertFalse(viewModel.content().canLoadMore)
         }
     }
@@ -339,31 +340,31 @@ class CategoryViewModelTest {
     @Test
     fun `page 500 prevents further requests`() = runTest {
         // Arrange
-        val loader = FakeCategoryMovieLoader()
-        val viewModel = createViewModel(TOP_RATED, loader)
+        val repository = FakePagedMovieRepository()
+        val viewModel = createViewModel(TOP_RATED, repository)
         runCurrent()
-        loader.succeed(0, listOf(Movie(1)), hasNextPage = true)
+        repository.succeed(0, listOf(Movie(1)), hasNextPage = true)
         runCurrent()
 
         // Act
         for (pageNumber in 2..500) {
             viewModel.onAction(CategoryAction.LoadNextPage)
             runCurrent()
-            loader.succeed(pageNumber - 1, listOf(Movie(pageNumber)), hasNextPage = true)
+            repository.succeed(pageNumber - 1, listOf(Movie(pageNumber)), hasNextPage = true)
             runCurrent()
         }
         viewModel.onAction(CategoryAction.LoadNextPage)
         runCurrent()
 
         // Assert
-        assertEquals((1..500).toList(), loader.requests.map(Request::pageNumber))
+        assertEquals((1..500).toList(), repository.requests.map(Request::pageNumber))
         assertFalse(viewModel.content().canLoadMore)
     }
 
     private fun createViewModel(
         category: MovieCategory,
-        loader: FakeCategoryMovieLoader,
-    ) = CategoryViewModel(category, loader).also { viewModels.add(it) }
+        repository: FakePagedMovieRepository,
+    ) = CategoryViewModel(category, repository).also { viewModels.add(it) }
 
     private fun CategoryViewModel.content() = uiState.value.content as CategoryContent.Success
 

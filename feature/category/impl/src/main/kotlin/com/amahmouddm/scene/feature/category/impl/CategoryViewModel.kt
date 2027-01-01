@@ -7,6 +7,8 @@ import com.amahmouddm.scene.core.model.Movie
 import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.model.MovieLoadError
 import com.amahmouddm.scene.core.ui.MovieGridPagination
+import com.amahmouddm.scene.data.movie.MoviePage
+import com.amahmouddm.scene.data.movie.MovieRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -25,7 +27,7 @@ private const val LAST_ALLOWED_PAGE_NUMBER = 500
 @HiltViewModel(assistedFactory = CategoryViewModel.Factory::class)
 internal class CategoryViewModel @AssistedInject constructor(
     @Assisted private val category: MovieCategory,
-    private val movieLoader: CategoryMovieLoader,
+    private val repository: MovieRepository,
 ) : ViewModel() {
     private val mutableUiState = MutableStateFlow(CategoryUiState())
     val uiState = mutableUiState.asStateFlow()
@@ -92,7 +94,11 @@ internal class CategoryViewModel @AssistedInject constructor(
         }
 
         loadJob = viewModelScope.launch {
-            val outcome = movieLoader.load(category, FIRST_PAGE_NUMBER, isRefresh)
+            val outcome = repository.getMoviePage(
+                category = category,
+                pageNumber = FIRST_PAGE_NUMBER,
+                isRefresh = isRefresh,
+            )
             currentCoroutineContext().ensureActive()
 
             when (outcome) {
@@ -102,7 +108,7 @@ internal class CategoryViewModel @AssistedInject constructor(
         }
     }
 
-    private fun applyFirstPage(page: CategoryMoviePage) {
+    private fun applyFirstPage(page: MoviePage) {
         val movies = page.movies.distinctBy(Movie::id)
         nextPageNumber = nextPageNumberAfter(FIRST_PAGE_NUMBER, page, movies)
 
@@ -145,7 +151,7 @@ internal class CategoryViewModel @AssistedInject constructor(
         )
 
         loadJob = viewModelScope.launch {
-            val outcome = movieLoader.load(category, pageNumber, isRefresh = false)
+            val outcome = repository.getMoviePage(category = category, pageNumber = pageNumber)
             currentCoroutineContext().ensureActive()
 
             when (outcome) {
@@ -157,7 +163,7 @@ internal class CategoryViewModel @AssistedInject constructor(
         }
     }
 
-    private fun appendPage(pageNumber: Int, page: CategoryMoviePage) {
+    private fun appendPage(pageNumber: Int, page: MoviePage) {
         val content = mutableUiState.value.content as? CategoryContent.Success ?: return
         val seen = content.movies.mapTo(mutableSetOf(), Movie::id)
         val newMovies = page.movies.filter { seen.add(it.id) }
@@ -176,7 +182,7 @@ internal class CategoryViewModel @AssistedInject constructor(
 
     private fun nextPageNumberAfter(
         pageNumber: Int,
-        page: CategoryMoviePage,
+        page: MoviePage,
         newMovies: List<Movie>,
     ): Int? = if (
         category != MovieCategory.TRENDING_THIS_WEEK &&

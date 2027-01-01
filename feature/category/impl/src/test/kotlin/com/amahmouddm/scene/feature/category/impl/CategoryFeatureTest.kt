@@ -16,8 +16,8 @@ import com.amahmouddm.scene.core.model.Movie
 import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.model.MovieLoadError
 import com.amahmouddm.scene.core.testing.android.REGULAR_PHONE_WINDOW
-import com.amahmouddm.scene.feature.category.impl.fake.FakeCategoryMovieLoader
-import com.amahmouddm.scene.feature.category.impl.fake.FakeCategoryMovieLoader.Request
+import com.amahmouddm.scene.feature.category.impl.fake.FakePagedMovieRepository
+import com.amahmouddm.scene.feature.category.impl.fake.FakePagedMovieRepository.Request
 import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -33,7 +33,7 @@ class CategoryFeatureTest {
     val composeTestRule = createComposeRule()
 
     private val category = MovieCategory.TOP_RATED
-    private val loader = FakeCategoryMovieLoader()
+    private val repository = FakePagedMovieRepository()
     private val viewModels = mutableListOf<CategoryViewModel>()
 
     @After
@@ -46,20 +46,20 @@ class CategoryFeatureTest {
         // Arrange
         showCategory()
         awaitRequests(1)
-        loader.succeed(0, emptyList())
+        repository.succeed(0, emptyList())
         waitForText("No movies in this category right now.")
 
         // Act
         composeTestRule.onNodeWithText("Refresh").performClick()
         awaitRequests(2)
-        loader.succeed(1, listOf(Movie(1, title = "Refreshed movie")))
+        repository.succeed(1, listOf(Movie(1, title = "Refreshed movie")))
         waitForText("Refreshed movie")
 
         // Assert
         composeTestRule.onNodeWithText("Refreshed movie").assertIsDisplayed()
         assertEquals(
             listOf(Request(category, 1, false), Request(category, 1, true)),
-            loader.requests,
+            repository.requests,
         )
     }
 
@@ -68,18 +68,18 @@ class CategoryFeatureTest {
         // Arrange
         showCategory()
         awaitRequests(1)
-        loader.fail(0, MovieLoadError.OTHER)
+        repository.fail(0, MovieLoadError.OTHER)
         waitForText("Couldn’t load movies.")
 
         // Act
         composeTestRule.onNodeWithText("Retry").performClick()
         awaitRequests(2)
-        loader.succeed(1, listOf(Movie(1, title = "Recovered movie")))
+        repository.succeed(1, listOf(Movie(1, title = "Recovered movie")))
         waitForText("Recovered movie")
 
         // Assert
         composeTestRule.onNodeWithText("Recovered movie").assertIsDisplayed()
-        assertEquals(List(2) { Request(category, 1, false) }, loader.requests)
+        assertEquals(List(2) { Request(category, 1, false) }, repository.requests)
     }
 
     @Test
@@ -87,9 +87,9 @@ class CategoryFeatureTest {
         // Arrange
         showCategory()
         awaitRequests(1)
-        loader.succeed(0, movies(20), hasNextPage = true)
+        repository.succeed(0, movies(20), hasNextPage = true)
         waitForText("Movie 1")
-        assertEquals(1, loader.requests.size)
+        assertEquals(1, repository.requests.size)
 
         // Act
         val grid = composeTestRule.onNode(hasScrollToIndexAction())
@@ -102,9 +102,9 @@ class CategoryFeatureTest {
         // Assert
         assertEquals(
             listOf(Request(category, 1, false), Request(category, 2, false)),
-            loader.requests,
+            repository.requests,
         )
-        loader.succeed(1, listOf(Movie(21, title = "Movie 21")))
+        repository.succeed(1, listOf(Movie(21, title = "Movie 21")))
     }
 
     @Test
@@ -123,7 +123,7 @@ class CategoryFeatureTest {
             }
         }
         awaitRequests(1)
-        loader.succeed(0, movies(30))
+        repository.succeed(0, movies(30))
         waitForText("Movie 1")
         composeTestRule.onNode(hasScrollToIndexAction()).performScrollToIndex(14)
         val original = composeTestRule.onNodeWithText("Movie 15")
@@ -135,7 +135,7 @@ class CategoryFeatureTest {
         composeTestRule.runOnIdle { viewModel.value = createViewModel() }
         awaitRequests(2)
         tester.emulateSavedInstanceStateRestore()
-        loader.succeed(1, movies(30))
+        repository.succeed(1, movies(30))
         waitForText("Movie 15")
 
         // Assert
@@ -160,14 +160,17 @@ class CategoryFeatureTest {
         }
     }
 
-    private fun createViewModel() = CategoryViewModel(category, loader).also { viewModels.add(it) }
+    private fun createViewModel() = CategoryViewModel(
+        category,
+        repository,
+    ).also { viewModels.add(it) }
 
     private fun movies(count: Int) = List(count) { index ->
         Movie(id = index + 1, title = "Movie ${index + 1}")
     }
 
     private fun awaitRequests(count: Int) {
-        composeTestRule.waitUntil(timeoutMillis = 5_000) { loader.requests.size >= count }
+        composeTestRule.waitUntil(timeoutMillis = 5_000) { repository.requests.size >= count }
     }
 
     private fun waitForText(text: String) {

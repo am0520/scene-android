@@ -17,6 +17,7 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.ui)
     implementation(projects.feature.category.api)
+    implementation(projects.data.movie)
     implementation(libs.kotlinx.coroutines.core)
 
     debugImplementation(projects.core.sample)
