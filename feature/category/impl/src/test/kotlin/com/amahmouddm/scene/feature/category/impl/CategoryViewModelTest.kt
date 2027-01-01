@@ -356,7 +356,7 @@ class CategoryViewModelTest {
         runCurrent()
 
         // Assert
-        assertEquals((1..500).toList(), loader.requests.map(Request::page))
+        assertEquals((1..500).toList(), loader.requests.map(Request::pageNumber))
         assertFalse(viewModel.content().canLoadMore)
     }
 
