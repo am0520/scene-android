@@ -49,7 +49,6 @@ dependencies {
     implementation(projects.feature.category.api)
     implementation(projects.data.movie)
     implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.androidx.compose.animation.core)
 
     debugImplementation(projects.core.sample)
     testImplementation(projects.core.sample)

@@ -17,6 +17,7 @@ dependencies {
     api(projects.core.model)
 
     implementation(projects.core.designsystem)
+    implementation(libs.androidx.compose.animation.core)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 

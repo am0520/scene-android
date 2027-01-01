@@ -1,16 +1,9 @@
 package com.amahmouddm.scene.feature.discover.impl
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,15 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -41,12 +27,11 @@ import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 import com.amahmouddm.scene.core.model.Movie
 import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.ui.MovieItem
-import com.amahmouddm.scene.core.ui.POSTER_RATIO
+import com.amahmouddm.scene.core.ui.MovieItemLoading
 import com.amahmouddm.scene.core.ui.R as UiR
+import com.amahmouddm.scene.core.ui.ShimmerPlaceholder
+import com.amahmouddm.scene.core.ui.rememberShimmerProgress
 import com.amahmouddm.scene.core.ui.titleResource
-
-private const val SHIMMER_DURATION_MILLIS = 1500
-private const val SHIMMER_HIGHLIGHT_ALPHA = 0.08f
 
 @Composable
 internal fun CategorySection(
@@ -170,18 +155,7 @@ private fun LoadingSection(
     modifier: Modifier = Modifier,
 ) {
     val description = stringResource(UiR.string.core_ui_loading, title)
-    val color = MaterialTheme.colorScheme.surfaceContainerHigh
-    val highlight = MaterialTheme.colorScheme.onSurface.copy(alpha = SHIMMER_HIGHLIGHT_ALPHA)
-    val shape = MaterialTheme.shapes.medium
-    val transition = rememberInfiniteTransition(label = "category shimmer")
-    val progress = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = SHIMMER_DURATION_MILLIS, easing = LinearEasing),
-        ),
-        label = "shimmer progress",
-    )
+    val progress = rememberShimmerProgress()
     val movieWidth = dimensionResource(UiR.dimen.core_ui_movie_width)
 
     Column(
@@ -190,12 +164,12 @@ private fun LoadingSection(
             dimensionResource(R.dimen.feature_discover_impl_loading_spacing),
         ),
     ) {
-        Box(
+        ShimmerPlaceholder(
+            progress = progress,
             modifier = Modifier
                 .padding(start = horizontalPadding)
                 .width(dimensionResource(R.dimen.feature_discover_impl_loading_heading_width))
-                .height(dimensionResource(R.dimen.feature_discover_impl_loading_heading_height))
-                .shimmer(color, highlight, shape, progress),
+                .height(dimensionResource(R.dimen.feature_discover_impl_loading_heading_height)),
         )
 
         LazyRow(
@@ -206,34 +180,13 @@ private fun LoadingSection(
             ),
         ) {
             items(PREVIEW_SIZE) {
-                Box(
-                    modifier = Modifier
-                        .width(movieWidth)
-                        .aspectRatio(POSTER_RATIO)
-                        .shimmer(color, highlight, shape, progress),
+                MovieItemLoading(
+                    progress = progress,
+                    modifier = Modifier.width(movieWidth),
                 )
             }
         }
     }
-}
-
-private fun Modifier.shimmer(
-    color: Color,
-    highlight: Color,
-    shape: Shape,
-    progress: State<Float>,
-): Modifier = clip(shape).drawBehind {
-    drawRect(color)
-
-    // At both ends of the animation, the highlight is entirely outside the placeholder.
-    val start = size.width * (progress.value * 2f - 1f)
-    drawRect(
-        brush = Brush.linearGradient(
-            colors = listOf(Color.Transparent, highlight, Color.Transparent),
-            start = Offset(start, 0f),
-            end = Offset(start + size.width, 0f),
-        ),
-    )
 }
 
 @Composable

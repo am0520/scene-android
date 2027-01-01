@@ -54,7 +54,11 @@ class CategoryScreenScreenshotTest {
     @Test
     fun `compact Category loading screenshot`() {
         // Arrange
+        composeTestRule.mainClock.autoAdvance = false
         showScreen(CategoryContent.Loading)
+
+        // Act
+        settleAnimation()
 
         // Assert
         composeTestRule.onNodeWithContentDescription("Loading Top Rated").assertIsDisplayed()
