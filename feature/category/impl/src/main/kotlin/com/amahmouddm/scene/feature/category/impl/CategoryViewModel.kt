@@ -39,18 +39,18 @@ internal class CategoryViewModel @AssistedInject constructor(
 
     fun onAction(action: CategoryAction) {
         when (action) {
-            CategoryAction.Refresh -> loadFirstPage(refresh = true)
-            CategoryAction.Retry -> {
+            CategoryAction.Refresh -> loadFirstPage(isRefresh = true)
+            CategoryAction.RetryInitialLoad -> {
                 if (mutableUiState.value.content is CategoryContent.Error) {
                     loadFirstPage()
                 }
             }
 
             CategoryAction.LoadNextPage -> loadNextPage()
-            CategoryAction.RetryPage -> loadNextPage(retry = true)
+            CategoryAction.RetryNextPage -> loadNextPage(isRetry = true)
             CategoryAction.RetryRefresh -> {
                 if (mutableUiState.value.refreshFailed) {
-                    loadFirstPage(refresh = true)
+                    loadFirstPage(isRefresh = true)
                 }
             }
 
@@ -62,14 +62,15 @@ internal class CategoryViewModel @AssistedInject constructor(
         }
     }
 
-    private fun loadFirstPage(refresh: Boolean = false) {
+    private fun loadFirstPage(isRefresh: Boolean = false) {
         val state = mutableUiState.value
         if (state.isRefreshing) return
 
         loadJob?.cancel()
 
-        if (refresh) {
+        if (isRefresh) {
             val content = state.content
+            // Clear canceled pagination while preserving movies.
             val retainedContent = if (
                 content is CategoryContent.Success &&
                 content.pagination == MovieGridPagination.LOADING
@@ -85,17 +86,18 @@ internal class CategoryViewModel @AssistedInject constructor(
                 refreshFailed = false,
             )
         } else {
+            // Start a fresh initial load.
             nextPage = null
             mutableUiState.value = CategoryUiState()
         }
 
         loadJob = viewModelScope.launch {
-            val outcome = movieLoader.load(category, FIRST_PAGE, refresh)
+            val outcome = movieLoader.load(category, FIRST_PAGE, isRefresh)
             currentCoroutineContext().ensureActive()
 
             when (outcome) {
                 is Outcome.Success -> applyFirstPage(outcome.data)
-                is Outcome.Failure -> applyFirstPageFailure(outcome.error, refresh)
+                is Outcome.Failure -> applyFirstPageFailure(outcome.error, isRefresh)
             }
         }
     }
@@ -116,9 +118,9 @@ internal class CategoryViewModel @AssistedInject constructor(
         )
     }
 
-    private fun applyFirstPageFailure(error: MovieLoadError, refresh: Boolean) {
+    private fun applyFirstPageFailure(error: MovieLoadError, isRefresh: Boolean) {
         val state = mutableUiState.value
-        if (refresh && state.content is CategoryContent.Success) {
+        if (isRefresh && state.content is CategoryContent.Success) {
             mutableUiState.value = state.copy(
                 isRefreshing = false,
                 refreshFailed = true,
@@ -131,11 +133,11 @@ internal class CategoryViewModel @AssistedInject constructor(
         }
     }
 
-    private fun loadNextPage(retry: Boolean = false) {
+    private fun loadNextPage(isRetry: Boolean = false) {
         val state = mutableUiState.value
         val content = state.content as? CategoryContent.Success ?: return
-        val page = nextPage ?: return
-        val expected = if (retry) MovieGridPagination.ERROR else MovieGridPagination.IDLE
+        val pageNumber = nextPage ?: return
+        val expected = if (isRetry) MovieGridPagination.ERROR else MovieGridPagination.IDLE
         if (state.isRefreshing || content.pagination != expected) return
 
         mutableUiState.value = state.copy(
@@ -143,11 +145,11 @@ internal class CategoryViewModel @AssistedInject constructor(
         )
 
         loadJob = viewModelScope.launch {
-            val outcome = movieLoader.load(category, page, refresh = false)
+            val outcome = movieLoader.load(category, pageNumber, isRefresh = false)
             currentCoroutineContext().ensureActive()
 
             when (outcome) {
-                is Outcome.Success -> appendPage(page, outcome.data)
+                is Outcome.Success -> appendPage(pageNumber, outcome.data)
                 is Outcome.Failure -> mutableUiState.update {
                     it.copy(content = content.copy(pagination = MovieGridPagination.ERROR))
                 }

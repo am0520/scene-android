@@ -9,8 +9,8 @@ import com.amahmouddm.scene.core.model.MovieLoadError
 internal fun interface CategoryMovieLoader {
     suspend fun load(
         category: MovieCategory,
-        page: Int,
-        refresh: Boolean,
+        pageNumber: Int,
+        isRefresh: Boolean,
     ): Outcome<CategoryMoviePage, MovieLoadError>
 }
 

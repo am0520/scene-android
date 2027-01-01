@@ -34,6 +34,7 @@ internal class TmdbMovieDataSource @Inject constructor(private val client: HttpC
 }
 
 private fun Exception.toMovieLoadError(): MovieLoadError {
+    // Treat host resolution and routing failures as offline for the UI.
     val isOffline = generateSequence<Throwable>(this) { it.cause }.any { cause ->
         cause is UnknownHostException || cause is NoRouteToHostException
     }

@@ -88,7 +88,7 @@ class CategoryScreenTest {
         composeTestRule.onNodeWithText("Retry").performClick()
 
         // Assert
-        assertEquals(listOf(CategoryAction.Retry), actions)
+        assertEquals(listOf(CategoryAction.RetryInitialLoad), actions)
     }
 
     @Test
@@ -134,7 +134,7 @@ class CategoryScreenTest {
         composeTestRule.onNodeWithText("Retry").performClick()
 
         // Assert
-        assertEquals(listOf(CategoryAction.RetryPage), actions)
+        assertEquals(listOf(CategoryAction.RetryNextPage), actions)
     }
 
     @Test

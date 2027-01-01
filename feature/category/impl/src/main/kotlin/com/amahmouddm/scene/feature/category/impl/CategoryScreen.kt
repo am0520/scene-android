@@ -133,7 +133,7 @@ private fun CategoryScreenContent(
                 },
             ),
             action = stringResource(UiR.string.core_ui_retry),
-            onClick = { onAction(CategoryAction.Retry) },
+            onClick = { onAction(CategoryAction.RetryInitialLoad) },
         )
 
         is CategoryContent.Success -> MovieGrid(
@@ -141,7 +141,7 @@ private fun CategoryScreenContent(
             gridState = gridState,
             pagination = content.pagination,
             onMovieClick = { onAction(CategoryAction.OpenMovie(it)) },
-            onRetryPage = { onAction(CategoryAction.RetryPage) },
+            onRetryPage = { onAction(CategoryAction.RetryNextPage) },
         )
     }
 }

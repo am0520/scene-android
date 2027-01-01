@@ -19,9 +19,6 @@ fun CategoryRoute(
         onMovieClick = onMovieClick,
         onBack = onBack,
         modifier = modifier,
-        viewModel = hiltViewModel<CategoryViewModel, CategoryViewModel.Factory>(
-            creationCallback = { factory -> factory.create(category) },
-        ),
     )
 }
 
@@ -31,7 +28,9 @@ internal fun CategoryRouteContent(
     onMovieClick: (movieId: Int) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: CategoryViewModel,
+    viewModel: CategoryViewModel = hiltViewModel<CategoryViewModel, CategoryViewModel.Factory>(
+        creationCallback = { factory -> factory.create(category) },
+    ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 

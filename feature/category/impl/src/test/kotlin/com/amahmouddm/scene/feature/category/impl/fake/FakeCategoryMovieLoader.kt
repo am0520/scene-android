@@ -12,8 +12,8 @@ import kotlinx.coroutines.CompletableDeferred
 internal class FakeCategoryMovieLoader : CategoryMovieLoader {
     data class Request(
         val category: MovieCategory,
-        val page: Int,
-        val refresh: Boolean,
+        val pageNumber: Int,
+        val isRefresh: Boolean,
     )
 
     private data class Pending(
@@ -27,11 +27,11 @@ internal class FakeCategoryMovieLoader : CategoryMovieLoader {
 
     override suspend fun load(
         category: MovieCategory,
-        page: Int,
-        refresh: Boolean,
+        pageNumber: Int,
+        isRefresh: Boolean,
     ): Outcome<CategoryMoviePage, MovieLoadError> {
         val result = CompletableDeferred<Outcome<CategoryMoviePage, MovieLoadError>>()
-        pending.add(Pending(Request(category, page, refresh), result))
+        pending.add(Pending(Request(category, pageNumber, isRefresh), result))
         return result.await()
     }
 

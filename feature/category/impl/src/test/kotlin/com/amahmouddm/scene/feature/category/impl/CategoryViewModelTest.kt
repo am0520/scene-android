@@ -138,7 +138,7 @@ class CategoryViewModelTest {
         assertEquals(CategoryContent.Error(isOffline = true), viewModel.uiState.value.content)
 
         // Act
-        viewModel.onAction(CategoryAction.Retry)
+        viewModel.onAction(CategoryAction.RetryInitialLoad)
         runCurrent()
         assertEquals(CategoryContent.Loading, viewModel.uiState.value.content)
         loader.succeed(1, listOf(Movie(2)))
@@ -186,7 +186,7 @@ class CategoryViewModelTest {
 
         // Act
         viewModel.onAction(CategoryAction.LoadNextPage)
-        viewModel.onAction(CategoryAction.RetryPage)
+        viewModel.onAction(CategoryAction.RetryNextPage)
         runCurrent()
         loader.succeed(2, listOf(Movie(2)))
         runCurrent()
