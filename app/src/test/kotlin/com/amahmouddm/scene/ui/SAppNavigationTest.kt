@@ -68,8 +68,7 @@ class SAppNavigationTest {
             .performClick()
 
         // Assert
-        composeTestRule.onNodeWithContentDescription("Loading Trending This Week")
-            .assertIsDisplayed()
+        assertCategory("Trending This Week")
         composeTestRule.onNode(isSelected()).assertIsNotDisplayed()
         composeTestRule.onNode(isNotSelected()).assertIsNotDisplayed()
 
@@ -91,9 +90,7 @@ class SAppNavigationTest {
             .performClick()
 
         // Assert
-        composeTestRule.onNodeWithText("Trending This Week").assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("Loading Trending This Week")
-            .assertIsDisplayed()
+        assertCategory("Trending This Week")
         composeTestRule.onNode(isSelected()).assertIsNotDisplayed()
 
         // Act
@@ -109,8 +106,7 @@ class SAppNavigationTest {
         assertDiscover()
         composeTestRule.onNodeWithContentDescription("See all Trending This Week")
             .performClick()
-        composeTestRule.onNodeWithContentDescription("Loading Trending This Week")
-            .assertIsDisplayed()
+        assertCategory("Trending This Week")
 
         // Act
         pressSystemBack()
@@ -145,6 +141,11 @@ class SAppNavigationTest {
 
         // Assert
         assertDiscover()
+    }
+
+    private fun assertCategory(title: String) {
+        composeTestRule.onNodeWithText(title).assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Navigate back").assertIsDisplayed()
     }
 
     private fun waitForMovies() {
