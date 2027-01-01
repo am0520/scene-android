@@ -26,8 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.AndroidUiModes
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation3.runtime.NavKey
@@ -227,28 +225,5 @@ internal fun PlaceholderDetailsScreen(
         Button(onClick = onBack) {
             Text("Go back")
         }
-    }
-}
-
-@Preview(uiMode = AndroidUiModes.UI_MODE_NIGHT_YES)
-@Composable
-private fun PlaceholderScreenPreview() {
-    AppTheme {
-        PlaceholderScreen(
-            title = stringResource(R.string.favourites),
-            onItemClick = {},
-        )
-    }
-}
-
-@Preview(uiMode = AndroidUiModes.UI_MODE_NIGHT_YES)
-@Composable
-private fun PlaceholderDetailsScreenPreview() {
-    AppTheme {
-        PlaceholderDetailsScreen(
-            id = 1,
-            source = stringResource(DiscoverR.string.feature_discover_api_title),
-            onBack = {},
-        )
     }
 }
