@@ -42,11 +42,11 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
             is DiscoverAction.Retry -> loadCategories(listOf(action.category))
 
             is DiscoverAction.RetryRefresh -> loadCategories(
-                categories = mutableUiState.value.failedRefreshCategories,
+                categories = uiState.value.failedRefreshCategories,
                 isRefresh = true,
             )
 
-            is DiscoverAction.DismissRefreshError -> mutableUiState.update {
+            is DiscoverAction.DismissRefreshError -> updateUiState {
                 it.copy(failedRefreshCategories = emptySet())
             }
 
@@ -58,7 +58,7 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
         MovieCategory.entries.forEach { category ->
             viewModelScope.launch {
                 repository.observeFirstPage(category).filterNotNull().collect { page ->
-                    mutableUiState.update { state ->
+                    updateUiState { state ->
                         state.copyWithCategoryContent(category, page)
                     }
                 }
@@ -70,55 +70,74 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
         categories: Collection<MovieCategory>,
         isRefresh: Boolean = false,
     ) {
-        if (categories.isEmpty() || mutableUiState.value.isRefreshing) return
+        if (categories.isEmpty()) return
 
-        if (isRefresh) {
-            mutableUiState.update {
-                it.copy(isRefreshing = true, failedRefreshCategories = emptySet())
-            }
+        // A running refresh load is not overridden by a new load.
+        if (uiState.value.isRefreshing) return
+
+        if (isRefresh) prepareRefresh()
+
+        val jobs = categories.map { category ->
+            loadCategory(category = category, isRefresh = isRefresh)
         }
 
-        val jobs = categories.map { category -> loadCategory(category, isRefresh) }
+        if (isRefresh) finishRefreshWhenLoadsComplete(jobs)
+    }
 
-        if (isRefresh) {
-            viewModelScope.launch {
-                jobs.joinAll()
-                mutableUiState.update { it.copy(isRefreshing = false) }
-            }
+    private fun prepareRefresh() {
+        updateUiState {
+            it.copy(isRefreshing = true, failedRefreshCategories = emptySet())
+        }
+    }
+
+    private fun finishRefreshWhenLoadsComplete(jobs: List<Job>) {
+        viewModelScope.launch {
+            jobs.joinAll()
+            updateUiState { it.copy(isRefreshing = false) }
         }
     }
 
     private fun loadCategory(category: MovieCategory, isRefresh: Boolean): Job {
+        // A new load overrides the previous load for the same category.
         categoryJobs[category]?.cancel()
 
-        if (!isRefresh) {
-            mutableUiState.update {
-                it.copy(
-                    categories = it.categories + (category to CategoryUiState.Loading),
-                    failedRefreshCategories = it.failedRefreshCategories - category,
+        if (!isRefresh) prepareInitialLoad(category)
+
+        val job = launchCategoryLoad(category = category, isRefresh = isRefresh)
+        categoryJobs[category] = job
+        return job
+    }
+
+    private fun prepareInitialLoad(category: MovieCategory) {
+        updateUiState {
+            it.copy(
+                categories = it.categories + (category to CategoryUiState.Loading),
+                failedRefreshCategories = it.failedRefreshCategories - category,
+            )
+        }
+    }
+
+    private fun launchCategoryLoad(
+        category: MovieCategory,
+        isRefresh: Boolean,
+    ): Job = viewModelScope.launch {
+        val outcome = repository.getMoviePage(category = category, isRefresh = isRefresh)
+        currentCoroutineContext().ensureActive()
+
+        updateUiState { state ->
+            when (outcome) {
+                is Outcome.Success -> state.copyWithCategoryContent(
+                    category = category,
+                    page = repository.observeFirstPage(category).value ?: outcome.data,
+                )
+
+                is Outcome.Failure -> state.copyAfterLoadFailure(
+                    category = category,
+                    error = outcome.error,
+                    isRefresh = isRefresh,
                 )
             }
         }
-
-        return viewModelScope.launch {
-            val outcome = repository.getMoviePage(category = category, isRefresh = isRefresh)
-            currentCoroutineContext().ensureActive()
-
-            mutableUiState.update { state ->
-                when (outcome) {
-                    is Outcome.Success -> state.copyWithCategoryContent(
-                        category = category,
-                        page = repository.observeFirstPage(category).value ?: outcome.data,
-                    )
-
-                    is Outcome.Failure -> state.copyAfterLoadFailure(
-                        category = category,
-                        error = outcome.error,
-                        isRefresh = isRefresh,
-                    )
-                }
-            }
-        }.also { categoryJobs[category] = it }
     }
 
     private fun DiscoverUiState.copyWithCategoryContent(
@@ -148,5 +167,9 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
                 failedRefreshCategories
             },
         )
+    }
+
+    private fun updateUiState(transform: (DiscoverUiState) -> DiscoverUiState) {
+        mutableUiState.update(transform)
     }
 }

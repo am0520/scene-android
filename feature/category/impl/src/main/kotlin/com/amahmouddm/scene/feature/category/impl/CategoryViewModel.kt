@@ -71,11 +71,7 @@ internal class CategoryViewModel @AssistedInject constructor(
         // A running non-refresh load is overridden by a new first-page load.
         loadJob?.cancel()
 
-        if (isRefresh) {
-            prepareRefresh()
-        } else {
-            prepareInitialLoad()
-        }
+        if (isRefresh) prepareRefresh() else prepareInitialLoad()
 
         loadJob = launchFirstPageLoad(isRefresh)
     }
