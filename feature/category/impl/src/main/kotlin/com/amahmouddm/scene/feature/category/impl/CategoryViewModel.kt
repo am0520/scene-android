@@ -66,45 +66,57 @@ internal class CategoryViewModel @AssistedInject constructor(
 
     private fun loadFirstPage(isRefresh: Boolean = false) {
         val state = mutableUiState.value
+        // Do not interrupt an active refresh.
         if (state.isRefreshing) return
 
+        // Cancel pending loading before starting a new first-page request.
         loadJob?.cancel()
 
         if (isRefresh) {
-            val content = state.content
-            // Clear canceled pagination while preserving movies.
-            val retainedContent = if (
-                content is CategoryContent.Success &&
-                content.pagination == MovieGridPagination.LOADING
-            ) {
-                content.copy(pagination = MovieGridPagination.IDLE)
-            } else {
-                content
-            }
-
-            mutableUiState.value = state.copy(
-                content = retainedContent,
-                isRefreshing = true,
-                hasRefreshFailed = false,
-            )
+            prepareRefresh(state)
         } else {
-            // Start a fresh initial load.
-            nextPageNumber = null
-            mutableUiState.value = CategoryUiState()
+            prepareInitialLoad()
         }
 
-        loadJob = viewModelScope.launch {
-            val outcome = repository.getMoviePage(
-                category = category,
-                pageNumber = FIRST_PAGE_NUMBER,
-                isRefresh = isRefresh,
-            )
-            currentCoroutineContext().ensureActive()
+        loadJob = launchFirstPageLoad(isRefresh)
+    }
 
-            when (outcome) {
-                is Outcome.Success -> applyFirstPage(outcome.data)
-                is Outcome.Failure -> applyFirstPageFailure(outcome.error, isRefresh)
-            }
+    private fun prepareRefresh(state: CategoryUiState) {
+        val content = state.content
+        // Reset canceled pagination status and keep existing content.
+        val retainedContent = if (
+            content is CategoryContent.Success &&
+            content.pagination == MovieGridPagination.LOADING
+        ) {
+            content.copy(pagination = MovieGridPagination.IDLE)
+        } else {
+            content
+        }
+
+        mutableUiState.value = state.copy(
+            content = retainedContent,
+            isRefreshing = true,
+            hasRefreshFailed = false,
+        )
+    }
+
+    private fun prepareInitialLoad() {
+        // Start a fresh initial load.
+        nextPageNumber = null
+        mutableUiState.value = CategoryUiState()
+    }
+
+    private fun launchFirstPageLoad(isRefresh: Boolean): Job = viewModelScope.launch {
+        val outcome = repository.getMoviePage(
+            category = category,
+            pageNumber = FIRST_PAGE_NUMBER,
+            isRefresh = isRefresh,
+        )
+        currentCoroutineContext().ensureActive()
+
+        when (outcome) {
+            is Outcome.Success -> applyFirstPage(outcome.data)
+            is Outcome.Failure -> applyFirstPageFailure(outcome.error, isRefresh)
         }
     }
 
