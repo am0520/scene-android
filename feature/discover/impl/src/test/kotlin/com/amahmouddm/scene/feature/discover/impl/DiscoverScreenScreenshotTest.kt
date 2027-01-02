@@ -14,13 +14,12 @@ import com.amahmouddm.scene.core.sample.sampleMovies
 import com.amahmouddm.scene.core.testing.android.REGULAR_PHONE_WINDOW
 import com.amahmouddm.scene.core.testing.android.WIDE_PORTRAIT_WINDOW
 import com.amahmouddm.scene.core.testing.screenshot.captureScreenshot
+import com.amahmouddm.scene.core.testing.screenshot.settleAnimation
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-
-private const val SHIMMER_FRAME_MILLIS = 750L
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = REGULAR_PHONE_WINDOW)
@@ -54,9 +53,7 @@ class DiscoverScreenScreenshotTest {
         )
 
         // Act
-        composeTestRule.mainClock.advanceTimeByFrame()
-        composeTestRule.mainClock.advanceTimeBy(SHIMMER_FRAME_MILLIS)
-        composeTestRule.waitForIdle()
+        composeTestRule.settleAnimation()
 
         // Assert
         composeTestRule.onNodeWithContentDescription("Loading Trending This Week")

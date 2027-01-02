@@ -1,7 +1,6 @@
 package com.amahmouddm.scene.feature.discover.impl
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,26 +9,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -37,9 +24,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 import com.amahmouddm.scene.core.model.MovieCategory
+import com.amahmouddm.scene.core.ui.MovieListMessage
+import com.amahmouddm.scene.core.ui.R as UiR
+import com.amahmouddm.scene.core.ui.rememberRefreshSnackbarHostState
 
 @Composable
 internal fun DiscoverScreen(
@@ -47,7 +36,12 @@ internal fun DiscoverScreen(
     onAction: (action: DiscoverAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val snackbarHostState = rememberRefreshSnackbarHostState(state, onAction)
+    val snackbarHostState = rememberRefreshSnackbarHostState(
+        isRefreshing = state.isRefreshing,
+        failureKey = state.failedRefreshCategories.takeIf { it.isNotEmpty() },
+        onRetry = { onAction(DiscoverAction.RetryRefresh) },
+        onDismiss = { onAction(DiscoverAction.DismissRefreshError) },
+    )
 
     Scaffold(
         modifier = modifier,
@@ -59,7 +53,9 @@ internal fun DiscoverScreen(
                 actions = {
                     IconButton(onClick = { onAction(DiscoverAction.About) }) {
                         Icon(
-                            painter = painterResource(R.drawable.feature_discover_impl_info),
+                            painter = painterResource(
+                                DesignSystemR.drawable.core_designsystem_info,
+                            ),
                             contentDescription = stringResource(
                                 R.string.feature_discover_impl_about,
                                 appName,
@@ -70,7 +66,7 @@ internal fun DiscoverScreen(
             )
         },
     ) { padding ->
-        val refresh = stringResource(R.string.feature_discover_impl_refresh)
+        val refreshLabel = stringResource(UiR.string.core_ui_refresh)
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
             onRefresh = { onAction(DiscoverAction.Refresh) },
@@ -80,14 +76,14 @@ internal fun DiscoverScreen(
                 .consumeWindowInsets(padding)
                 .semantics {
                     customActions = listOf(
-                        CustomAccessibilityAction(label = refresh) {
+                        CustomAccessibilityAction(label = refreshLabel) {
                             onAction(DiscoverAction.Refresh)
                             true
                         },
                     )
                 },
         ) {
-            DiscoverContent(
+            DiscoverScreenContent(
                 state = state,
                 onAction = onAction,
             )
@@ -96,37 +92,7 @@ internal fun DiscoverScreen(
 }
 
 @Composable
-private fun rememberRefreshSnackbarHostState(
-    state: DiscoverUiState,
-    onAction: (action: DiscoverAction) -> Unit,
-): SnackbarHostState {
-    val snackbarHostState = remember { SnackbarHostState() }
-    val currentOnAction by rememberUpdatedState(onAction)
-    val refreshError = stringResource(R.string.feature_discover_impl_refresh_error)
-    val retry = stringResource(R.string.feature_discover_impl_retry)
-
-    LaunchedEffect(state.isRefreshing, state.failedRefreshCategories, refreshError, retry) {
-        if (!state.isRefreshing && state.failedRefreshCategories.isNotEmpty()) {
-            val result = snackbarHostState.showSnackbar(
-                message = refreshError,
-                actionLabel = retry,
-                duration = SnackbarDuration.Long,
-            )
-            currentOnAction(
-                if (result == SnackbarResult.ActionPerformed) {
-                    DiscoverAction.RetryRefresh
-                } else {
-                    DiscoverAction.DismissRefreshError
-                },
-            )
-        }
-    }
-
-    return snackbarHostState
-}
-
-@Composable
-private fun DiscoverContent(
+private fun DiscoverScreenContent(
     state: DiscoverUiState,
     onAction: (action: DiscoverAction) -> Unit,
     modifier: Modifier = Modifier,
@@ -169,9 +135,9 @@ private fun DiscoverEmpty(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    DiscoverMessage(
+    MovieListMessage(
         text = stringResource(R.string.feature_discover_impl_empty),
-        action = stringResource(R.string.feature_discover_impl_refresh),
+        action = stringResource(UiR.string.core_ui_refresh),
         onClick = onRefresh,
         modifier = modifier,
     )
@@ -183,15 +149,15 @@ private fun DiscoverError(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    DiscoverMessage(
+    MovieListMessage(
         text = stringResource(
             if (isOffline) {
-                R.string.feature_discover_impl_offline
+                UiR.string.core_ui_offline
             } else {
-                R.string.feature_discover_impl_error
+                UiR.string.core_ui_error
             },
         ),
-        action = stringResource(R.string.feature_discover_impl_retry),
+        action = stringResource(UiR.string.core_ui_retry),
         onClick = onRetry,
         modifier = modifier,
     )
@@ -226,45 +192,6 @@ private fun DiscoverSections(
                 rowState = rowStates.getValue(category),
                 onAction = onAction,
             )
-        }
-    }
-}
-
-@Composable
-private fun DiscoverMessage(
-    text: String,
-    action: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val horizontalPadding = dimensionResource(
-        DesignSystemR.dimen.core_designsystem_layout_horizontal_margin,
-    ) + dimensionResource(R.dimen.feature_discover_impl_message_extra_horizontal_padding)
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(
-                horizontal = horizontalPadding,
-                vertical = dimensionResource(
-                    R.dimen.feature_discover_impl_message_vertical_padding,
-                ),
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(
-            dimensionResource(R.dimen.feature_discover_impl_message_spacing),
-            Alignment.CenterVertically,
-        ),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-        )
-
-        Button(onClick = onClick) {
-            Text(action)
         }
     }
 }

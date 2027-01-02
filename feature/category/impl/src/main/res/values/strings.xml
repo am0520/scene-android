@@ -1,0 +1,4 @@
+<resources>
+    <string name="feature_category_impl_empty">No movies in this category right now.</string>
+    <string name="feature_category_impl_back">Navigate back</string>
+</resources>

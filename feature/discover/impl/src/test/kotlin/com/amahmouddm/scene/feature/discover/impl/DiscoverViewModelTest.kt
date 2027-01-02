@@ -1,5 +1,6 @@
 package com.amahmouddm.scene.feature.discover.impl
 
+import androidx.lifecycle.viewModelScope
 import com.amahmouddm.scene.core.model.Movie
 import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.model.MovieCategory.NOW_PLAYING
@@ -9,8 +10,10 @@ import com.amahmouddm.scene.core.model.MovieLoadError
 import com.amahmouddm.scene.core.testing.coroutines.rule.MainDispatcherRule
 import com.amahmouddm.scene.data.movie.fake.FakeMovieRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -22,11 +25,18 @@ class DiscoverViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val viewModels = mutableListOf<DiscoverViewModel>()
+
+    @After
+    fun tearDown() {
+        viewModels.forEach { it.viewModelScope.cancel() }
+    }
+
     @Test
     fun `categories load independently`() = runTest {
         // Arrange
         val repository = FakeMovieRepository()
-        val viewModel = DiscoverViewModel(repository)
+        val viewModel = DiscoverViewModel(repository).also { viewModels.add(it) }
         runCurrent()
 
         // Assert
@@ -55,7 +65,7 @@ class DiscoverViewModelTest {
     fun `Retry reloads only the failed category`() = runTest {
         // Arrange
         val repository = FakeMovieRepository()
-        val viewModel = DiscoverViewModel(repository)
+        val viewModel = DiscoverViewModel(repository).also { viewModels.add(it) }
         runCurrent()
         repository.succeed(TRENDING_THIS_WEEK, listOf(Movie(1)))
         repository.fail(NOW_PLAYING, MovieLoadError.OFFLINE)
@@ -85,7 +95,7 @@ class DiscoverViewModelTest {
     fun `Retry reloads all categories if all fail`() = runTest {
         // Arrange
         val repository = FakeMovieRepository()
-        val viewModel = DiscoverViewModel(repository)
+        val viewModel = DiscoverViewModel(repository).also { viewModels.add(it) }
         runCurrent()
         MovieCategory.entries.forEach { repository.fail(it, MovieLoadError.OTHER) }
         runCurrent()
@@ -112,7 +122,7 @@ class DiscoverViewModelTest {
     fun `refresh replaces successes and keeps visible movies when a category fails`() = runTest {
         // Arrange
         val repository = FakeMovieRepository()
-        val viewModel = DiscoverViewModel(repository)
+        val viewModel = DiscoverViewModel(repository).also { viewModels.add(it) }
         runCurrent()
         MovieCategory.entries.forEach { repository.succeed(it, listOf(Movie(it.ordinal + 1))) }
         runCurrent()

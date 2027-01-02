@@ -3,15 +3,11 @@ package com.amahmouddm.scene.ui
 import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -67,7 +63,7 @@ class NavigationComponentTest {
         setContent()
 
         // Assert
-        assertBar(compact = true)
+        assertBar(isCompact = true)
     }
 
     @Test
@@ -77,7 +73,7 @@ class NavigationComponentTest {
         setContent()
 
         // Assert
-        assertBar(compact = false)
+        assertBar(isCompact = false)
     }
 
     @Test
@@ -91,7 +87,7 @@ class NavigationComponentTest {
         setHorizontalFold(State.HALF_OPENED)
 
         // Assert
-        assertBar(compact = false)
+        assertBar(isCompact = false)
     }
 
     @Test
@@ -100,7 +96,7 @@ class NavigationComponentTest {
         // Arrange
         setContent()
         setHorizontalFold(State.HALF_OPENED)
-        assertBar(compact = false)
+        assertBar(isCompact = false)
         composeTestRule.onNode(favourites).performClick().assertIsSelected()
 
         // Act
@@ -125,21 +121,16 @@ class NavigationComponentTest {
     private fun setContent(initialRoute: NavKey = DiscoverNavKey) {
         composeTestRule.setContent {
             AppTheme {
-                Surface(
-                    color = MaterialTheme.colorScheme.background,
-                    modifier = Modifier.fillMaxSize(),
+                var selectedRoute by remember { mutableStateOf<NavKey>(initialRoute) }
+                SAppScaffold(
+                    selectedRoute = selectedRoute,
+                    shouldShowNavigation = true,
+                    onNavigate = { selectedRoute = it },
                 ) {
-                    var selectedRoute by remember { mutableStateOf<NavKey>(initialRoute) }
-                    SAppScaffold(
-                        selectedRoute = selectedRoute,
-                        showNavigation = true,
-                        onNavigate = { selectedRoute = it },
-                    ) {
-                        if (selectedRoute == FavouritesNavKey) {
-                            PlaceholderScreen(title = "Favourites", onItemClick = {})
-                        } else {
-                            Text("Discover placeholder")
-                        }
+                    if (selectedRoute == FavouritesNavKey) {
+                        PlaceholderScreen(title = "Favourites", onItemClick = {})
+                    } else {
+                        Text("Discover placeholder")
                     }
                 }
             }
@@ -176,7 +167,7 @@ class NavigationComponentTest {
             .fetchSemanticsNode()
             .boundsInRoot
 
-    private fun assertBar(compact: Boolean) {
+    private fun assertBar(isCompact: Boolean) {
         val first = itemBounds(discover)
         val second = itemBounds(favourites)
         val window = composeTestRule.onRoot().fetchSemanticsNode().boundsInRoot
@@ -188,7 +179,7 @@ class NavigationComponentTest {
             hasText("Favourites") and hasAnyAncestor(isSelectable()),
             useUnmergedTree = true,
         ).fetchSemanticsNode().boundsInRoot
-        if (compact) {
+        if (isCompact) {
             assertTrue(
                 "Expected the label centred below the icon",
                 label.center.y > second.center.y && second.center.x in label.left..label.right,

@@ -18,4 +18,5 @@ dependencies {
     testFixturesApi(libs.ktor.client.mock)
 
     testImplementation(libs.ktor.client.mock)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

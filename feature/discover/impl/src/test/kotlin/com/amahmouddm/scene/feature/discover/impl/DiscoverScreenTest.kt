@@ -55,6 +55,22 @@ class DiscoverScreenTest {
     }
 
     @Test
+    fun `eight movies with another page show See all`() {
+        // Arrange
+        showScreen(
+            TRENDING_THIS_WEEK to movies(0),
+            NOW_PLAYING to movies(0),
+            TOP_RATED to movies(count = 8, hasNextPage = true),
+        )
+
+        // Act
+        composeTestRule.onNodeWithContentDescription("See all Top Rated").performClick()
+
+        // Assert
+        assertEquals(listOf(DiscoverAction.SeeAll(TOP_RATED)), actions)
+    }
+
+    @Test
     @Config(qualifiers = WIDE_LANDSCAPE_WINDOW)
     fun `nine movies show eight posters and See all`() {
         // Arrange
@@ -209,12 +225,13 @@ class DiscoverScreenTest {
         }
     }
 
-    private fun movies(count: Int) = CategoryUiState.Content(
-        (1..count).map { id ->
+    private fun movies(count: Int, hasNextPage: Boolean = false) = CategoryUiState.Content(
+        movies = (1..count).map { id ->
             Movie(
                 id = id,
                 title = "Movie $id",
             )
         },
+        hasNextPage = hasNextPage,
     )
 }

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -63,15 +64,16 @@ class SAppNavigationTest {
 
         // Act
         waitForMovies()
-        composeTestRule.onAllNodesWithText("Night Train")[0].performClick()
+        composeTestRule.onNodeWithContentDescription("See all Trending This Week")
+            .performClick()
 
         // Assert
-        composeTestRule.onNodeWithText("Details 1").assertIsDisplayed()
+        assertCategory("Trending This Week")
         composeTestRule.onNode(isSelected()).assertIsNotDisplayed()
         composeTestRule.onNode(isNotSelected()).assertIsNotDisplayed()
 
         // Act
-        composeTestRule.onNodeWithText("Go back").performClick()
+        composeTestRule.onNodeWithContentDescription("Navigate back").performClick()
 
         // Assert
         composeTestRule.onNode(isSelected()).assertIsDisplayed()
@@ -79,10 +81,32 @@ class SAppNavigationTest {
     }
 
     @Test
-    fun `system Back from Details restores the Discover tab`() {
+    fun `See all opens the selected category and Back restores Discover`() {
         // Arrange
-        composeTestRule.onAllNodesWithText("Night Train")[0].performClick()
-        composeTestRule.onNodeWithText("Opened from Discover").assertIsDisplayed()
+        assertDiscover()
+
+        // Act
+        composeTestRule.onNodeWithContentDescription("See all Trending This Week")
+            .performClick()
+
+        // Assert
+        assertCategory("Trending This Week")
+        composeTestRule.onNode(isSelected()).assertIsNotDisplayed()
+
+        // Act
+        composeTestRule.onNodeWithContentDescription("Navigate back").performClick()
+
+        // Assert
+        assertDiscover()
+    }
+
+    @Test
+    fun `system Back from Category restores the Discover tab`() {
+        // Arrange
+        assertDiscover()
+        composeTestRule.onNodeWithContentDescription("See all Trending This Week")
+            .performClick()
+        assertCategory("Trending This Week")
 
         // Act
         pressSystemBack()
@@ -117,6 +141,11 @@ class SAppNavigationTest {
 
         // Assert
         assertDiscover()
+    }
+
+    private fun assertCategory(title: String) {
+        composeTestRule.onNodeWithText(title).assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Navigate back").assertIsDisplayed()
     }
 
     private fun waitForMovies() {

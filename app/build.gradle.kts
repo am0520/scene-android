@@ -34,6 +34,8 @@ dependencies {
 
     implementation(projects.feature.discover.api)
     implementation(projects.feature.discover.impl)
+    implementation(projects.feature.category.api)
+    implementation(projects.feature.category.impl)
 
     testImplementation(libs.androidx.window.testing)
     testImplementation(libs.hilt.android.testing)

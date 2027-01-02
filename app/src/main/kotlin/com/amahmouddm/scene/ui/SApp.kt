@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -28,86 +26,58 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.AndroidUiModes
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.amahmouddm.scene.R
+import com.amahmouddm.scene.core.designsystem.R as DesignSystemR
 import com.amahmouddm.scene.core.designsystem.theme.AppTheme
+import com.amahmouddm.scene.core.navigation.EntryBuilder
 import com.amahmouddm.scene.core.navigation.Navigator
 import com.amahmouddm.scene.core.navigation.rememberNavigationState
 import com.amahmouddm.scene.core.navigation.toDecoratedEntries
 import com.amahmouddm.scene.feature.discover.api.DiscoverNavKey
 import com.amahmouddm.scene.feature.discover.api.R as DiscoverR
-import com.amahmouddm.scene.feature.discover.impl.DiscoverRoute
 import kotlinx.serialization.Serializable
 
 @Composable
 internal fun SApp(
+    entryBuilders: Set<EntryBuilder>,
     modifier: Modifier = Modifier,
 ) {
+    val navigationState = rememberNavigationState(
+        startRoute = DiscoverNavKey,
+        topLevelRoutes = topLevelDestinations
+            .map { it.route }
+            .toSet(),
+    )
+
+    val navigator = remember(navigationState) {
+        Navigator(navigationState)
+    }
+
+    val entryProvider = remember(navigator, entryBuilders) {
+        entryProvider {
+            entryBuilders.forEach { entryBuilder ->
+                entryBuilder(navigator)
+            }
+        }
+    }
+
     AppTheme {
-        Surface(
-            color = MaterialTheme.colorScheme.background,
-            modifier = modifier
-                .fillMaxSize(),
+        SAppScaffold(
+            selectedRoute = navigationState.topLevelRoute,
+            shouldShowNavigation = navigationState.currentRoute == navigationState.topLevelRoute,
+            onNavigate = navigator::navigate,
+            modifier = modifier,
         ) {
-            val navigationState = rememberNavigationState(
-                startRoute = DiscoverNavKey,
-                topLevelRoutes = topLevelDestinations
-                    .map { it.route }
-                    .toSet(),
+            NavDisplay(
+                entries = navigationState.toDecoratedEntries(entryProvider),
+                onBack = navigator::goBack,
+                modifier = Modifier.fillMaxSize(),
             )
-
-            val navigator = remember(navigationState) {
-                Navigator(navigationState)
-            }
-
-            val entryProvider = remember(navigator) {
-                entryProvider {
-                    entry<DiscoverNavKey> {
-                        val source = stringResource(DiscoverR.string.feature_discover_api_title)
-                        DiscoverRoute(
-                            onMovieClick = { id ->
-                                navigator.navigate(DetailsNavKey(id, source))
-                            },
-                        )
-                    }
-
-                    entry<FavouritesNavKey> {
-                        val source = stringResource(R.string.favourites)
-                        PlaceholderScreen(
-                            title = source,
-                            onItemClick = { id ->
-                                navigator.navigate(DetailsNavKey(id, source))
-                            },
-                        )
-                    }
-
-                    entry<DetailsNavKey> { route ->
-                        PlaceholderDetailsScreen(
-                            id = route.id,
-                            source = route.source,
-                            onBack = navigator::goBack,
-                        )
-                    }
-                }
-            }
-
-            SAppScaffold(
-                selectedRoute = navigationState.topLevelRoute,
-                showNavigation = navigationState.currentRoute == navigationState.topLevelRoute,
-                onNavigate = navigator::navigate,
-            ) {
-                NavDisplay(
-                    entries = navigationState.toDecoratedEntries(entryProvider),
-                    onBack = navigator::goBack,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
         }
     }
 }
@@ -115,21 +85,21 @@ internal fun SApp(
 @Composable
 internal fun SAppScaffold(
     selectedRoute: NavKey,
-    showNavigation: Boolean,
+    shouldShowNavigation: Boolean,
     onNavigate: (route: NavKey) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val scaffoldState = rememberNavigationSuiteScaffoldState(
-        initialValue = if (showNavigation) {
+        initialValue = if (shouldShowNavigation) {
             NavigationSuiteScaffoldValue.Visible
         } else {
             NavigationSuiteScaffoldValue.Hidden
         },
     )
 
-    LaunchedEffect(showNavigation) {
-        if (showNavigation) {
+    LaunchedEffect(shouldShowNavigation) {
+        if (shouldShowNavigation) {
             scaffoldState.show()
         } else {
             scaffoldState.hide()
@@ -175,7 +145,7 @@ private val topLevelDestinations = listOf(
     TopLevelDestination(
         route = DiscoverNavKey,
         label = DiscoverR.string.feature_discover_api_title,
-        icon = DiscoverR.drawable.feature_discover_api_explore,
+        icon = DesignSystemR.drawable.core_designsystem_explore,
     ),
     TopLevelDestination(
         route = FavouritesNavKey,
@@ -222,7 +192,7 @@ internal fun PlaceholderScreen(
 }
 
 @Composable
-private fun PlaceholderDetailsScreen(
+internal fun PlaceholderDetailsScreen(
     id: Int,
     source: String,
     onBack: () -> Unit,
@@ -255,28 +225,5 @@ private fun PlaceholderDetailsScreen(
         Button(onClick = onBack) {
             Text("Go back")
         }
-    }
-}
-
-@Preview(uiMode = AndroidUiModes.UI_MODE_NIGHT_YES)
-@Composable
-private fun PlaceholderScreenPreview() {
-    AppTheme {
-        PlaceholderScreen(
-            title = stringResource(R.string.favourites),
-            onItemClick = {},
-        )
-    }
-}
-
-@Preview(uiMode = AndroidUiModes.UI_MODE_NIGHT_YES)
-@Composable
-private fun PlaceholderDetailsScreenPreview() {
-    AppTheme {
-        PlaceholderDetailsScreen(
-            id = 1,
-            source = stringResource(DiscoverR.string.feature_discover_api_title),
-            onBack = {},
-        )
     }
 }

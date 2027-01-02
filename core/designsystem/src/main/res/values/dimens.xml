@@ -1,3 +1,5 @@
 <resources>
     <dimen name="core_designsystem_layout_horizontal_margin">16dp</dimen>
+    <dimen name="core_designsystem_film_icon_size">32dp</dimen>
+    <dimen name="core_designsystem_info_icon_size">24dp</dimen>
 </resources>

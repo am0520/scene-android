@@ -10,8 +10,8 @@ internal abstract class AndroidComposeUiConventionPlugin : Plugin<Project> {
 
             dependencies {
                 "implementation"(libs.findLibrary("androidx-compose-ui").get())
-                "implementation"(libs.findLibrary("androidx-compose-ui-tooling-preview").get())
 
+                "debugImplementation"(libs.findLibrary("androidx-compose-ui-tooling-preview").get())
                 "debugImplementation"(libs.findLibrary("androidx-compose-ui-tooling").get())
                 "debugImplementation"(libs.findLibrary("androidx-compose-ui-test-manifest").get())
 
