@@ -23,7 +23,7 @@ class MovieRepositoryTest {
     fun `requested category is forwarded to the data source`() = runTest {
         // Arrange
         val movies = listOf(Movie(id = 1, title = "Night Train"))
-        val dataSource = FakeMovieDataSource(Outcome.Success(movies))
+        val dataSource = FakeMovieDataSource(Outcome.Success(MoviePage(movies)))
         val repository = DefaultMovieRepository(dataSource)
 
         // Act
@@ -52,7 +52,7 @@ class MovieRepositoryTest {
     fun `reuses the full first response without fetching it again`() = runTest {
         // Arrange
         val movies = (1..20).map { Movie(it) }
-        val dataSource = FakeMovieDataSource(Outcome.Success(movies))
+        val dataSource = FakeMovieDataSource(Outcome.Success(MoviePage(movies)))
         val repository = DefaultMovieRepository(dataSource)
         repository.getMoviePage(TOP_RATED)
 
@@ -67,7 +67,7 @@ class MovieRepositoryTest {
     @Test
     fun `successful empty first page is reused`() = runTest {
         // Arrange
-        val dataSource = FakeMovieDataSource(Outcome.Success(emptyList()))
+        val dataSource = FakeMovieDataSource(Outcome.Success(MoviePage(emptyList())))
         val repository = DefaultMovieRepository(dataSource)
         assertNull(repository.observeFirstPage(TOP_RATED).value)
         repository.getMoviePage(TOP_RATED)
@@ -86,12 +86,12 @@ class MovieRepositoryTest {
         // Arrange
         val original = listOf(Movie(1))
         val updated = listOf(Movie(2))
-        val dataSource = FakeMovieDataSource(Outcome.Success(original))
+        val dataSource = FakeMovieDataSource(Outcome.Success(MoviePage(original)))
         val repository = DefaultMovieRepository(dataSource)
         repository.getMoviePage(TOP_RATED)
         repository.getMoviePage(NOW_PLAYING)
         val observed = repository.observeFirstPage(TOP_RATED)
-        dataSource.outcome = Outcome.Success(updated)
+        dataSource.outcome = Outcome.Success(MoviePage(updated))
 
         // Act
         repository.getMoviePage(category = TOP_RATED, isRefresh = true)
@@ -110,7 +110,7 @@ class MovieRepositoryTest {
     fun `failed refresh retains the cached first page`() = runTest {
         // Arrange
         val movies = listOf(Movie(1))
-        val dataSource = FakeMovieDataSource(Outcome.Success(movies))
+        val dataSource = FakeMovieDataSource(Outcome.Success(MoviePage(movies)))
         val repository = DefaultMovieRepository(dataSource)
         repository.getMoviePage(TOP_RATED)
         dataSource.outcome = Outcome.Failure(MovieLoadError.OTHER)
@@ -129,7 +129,7 @@ class MovieRepositoryTest {
     fun `simultaneous first page loads share one successful request`() = runTest {
         // Arrange
         val movies = listOf(Movie(1))
-        val dataSource = FakeMovieDataSource(Outcome.Success(movies))
+        val dataSource = FakeMovieDataSource(Outcome.Success(MoviePage(movies)))
         val gate = CompletableDeferred<Unit>()
         dataSource.gate = gate
         val repository = DefaultMovieRepository(dataSource)
@@ -151,10 +151,10 @@ class MovieRepositoryTest {
     fun `cancelled refresh does not replace the cached first page`() = runTest {
         // Arrange
         val movies = listOf(Movie(1))
-        val dataSource = FakeMovieDataSource(Outcome.Success(movies))
+        val dataSource = FakeMovieDataSource(Outcome.Success(MoviePage(movies)))
         val repository = DefaultMovieRepository(dataSource)
         repository.getMoviePage(TOP_RATED)
-        dataSource.outcome = Outcome.Success(listOf(Movie(2)))
+        dataSource.outcome = Outcome.Success(MoviePage(listOf(Movie(2))))
         val gate = CompletableDeferred<Unit>()
         dataSource.gate = gate
 
@@ -175,7 +175,7 @@ class MovieRepositoryTest {
         // Arrange
         val firstPage = MoviePage(listOf(Movie(1)), hasNextPage = true)
         val secondPage = MoviePage(listOf(Movie(2)), hasNextPage = true)
-        val dataSource = FakeMovieDataSource(Outcome.Success(emptyList())).apply {
+        val dataSource = FakeMovieDataSource(Outcome.Success(MoviePage(emptyList()))).apply {
             pageOutcomes[Request(TOP_RATED, 1)] = Outcome.Success(firstPage)
             pageOutcomes[Request(TOP_RATED, 2)] = Outcome.Success(secondPage)
         }

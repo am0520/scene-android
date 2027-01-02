@@ -5,7 +5,6 @@ import com.amahmouddm.scene.core.model.Movie
 import com.amahmouddm.scene.core.model.MovieCategory
 import com.amahmouddm.scene.core.model.MovieCategory.NOW_PLAYING
 import com.amahmouddm.scene.core.model.MovieCategory.TOP_RATED
-import com.amahmouddm.scene.core.model.MovieCategory.TRENDING_THIS_WEEK
 import com.amahmouddm.scene.core.model.MovieLoadError
 import com.amahmouddm.scene.core.testing.coroutines.rule.MainDispatcherRule
 import com.amahmouddm.scene.core.ui.MovieGridPagination
@@ -57,12 +56,12 @@ class CategoryViewModelTest {
     }
 
     @Test
-    fun `Trending stops after one weekly response`() = runTest {
+    fun `first page without continuation prevents further requests`() = runTest {
         // Arrange
         val repository = FakePagedMovieRepository()
-        val viewModel = createViewModel(TRENDING_THIS_WEEK, repository)
+        val viewModel = createViewModel(TOP_RATED, repository)
         runCurrent()
-        repository.succeed(0, listOf(Movie(1)), hasNextPage = true)
+        repository.succeed(0, listOf(Movie(1)))
         runCurrent()
 
         // Act
@@ -71,7 +70,7 @@ class CategoryViewModelTest {
 
         // Assert
         assertFalse(viewModel.content().canLoadMore)
-        assertEquals(listOf(Request(TRENDING_THIS_WEEK, 1, false)), repository.requests)
+        assertEquals(listOf(Request(TOP_RATED, 1, false)), repository.requests)
     }
 
     @Test
@@ -335,30 +334,6 @@ class CategoryViewModelTest {
             assertEquals(2, repository.requests.size)
             assertFalse(viewModel.content().canLoadMore)
         }
-    }
-
-    @Test
-    fun `page 500 prevents further requests`() = runTest {
-        // Arrange
-        val repository = FakePagedMovieRepository()
-        val viewModel = createViewModel(TOP_RATED, repository)
-        runCurrent()
-        repository.succeed(0, listOf(Movie(1)), hasNextPage = true)
-        runCurrent()
-
-        // Act
-        for (pageNumber in 2..500) {
-            viewModel.onAction(CategoryAction.LoadNextPage)
-            runCurrent()
-            repository.succeed(pageNumber - 1, listOf(Movie(pageNumber)), hasNextPage = true)
-            runCurrent()
-        }
-        viewModel.onAction(CategoryAction.LoadNextPage)
-        runCurrent()
-
-        // Assert
-        assertEquals((1..500).toList(), repository.requests.map(Request::pageNumber))
-        assertFalse(viewModel.content().canLoadMore)
     }
 
     private fun createViewModel(

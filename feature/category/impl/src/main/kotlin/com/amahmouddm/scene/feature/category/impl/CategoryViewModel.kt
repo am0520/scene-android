@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 private const val FIRST_PAGE_NUMBER = 1
-private const val LAST_ALLOWED_PAGE_NUMBER = 500
 
 @HiltViewModel(assistedFactory = CategoryViewModel.Factory::class)
 internal class CategoryViewModel @AssistedInject constructor(
@@ -65,10 +64,10 @@ internal class CategoryViewModel @AssistedInject constructor(
     }
 
     private fun loadFirstPage(isRefresh: Boolean = false) {
-        // A running refresh load is not overridden by a new load.
+        // Exclusive: Keep only the running refresh load.
         if (uiState.value.isRefreshing) return
 
-        // A running non-refresh load is overridden by a new first-page load.
+        // Replace: Replace the running non-refresh load with the new first-page load.
         loadJob?.cancel()
 
         if (isRefresh) prepareRefresh() else prepareInitialLoad()
@@ -198,12 +197,7 @@ internal class CategoryViewModel @AssistedInject constructor(
         pageNumber: Int,
         page: MoviePage,
         newMovies: List<Movie>,
-    ): Int? = if (
-        category != MovieCategory.TRENDING_THIS_WEEK &&
-        pageNumber < LAST_ALLOWED_PAGE_NUMBER &&
-        page.hasNextPage &&
-        newMovies.isNotEmpty()
-    ) {
+    ): Int? = if (page.hasNextPage && newMovies.isNotEmpty()) {
         pageNumber + 1
     } else {
         null

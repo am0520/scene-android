@@ -72,11 +72,12 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
     ) {
         if (categories.isEmpty()) return
 
-        // A running refresh load is not overridden by a new load.
+        // Exclusive: Keep only the running refresh load.
         if (uiState.value.isRefreshing) return
 
         if (isRefresh) prepareRefresh()
 
+        // Concurrent: Load different categories independently.
         val jobs = categories.map { category ->
             loadCategory(category = category, isRefresh = isRefresh)
         }
@@ -98,7 +99,7 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
     }
 
     private fun loadCategory(category: MovieCategory, isRefresh: Boolean): Job {
-        // A new load overrides the previous load for the same category.
+        // Replace: Replace the running load for the same category.
         categoryJobs[category]?.cancel()
 
         if (!isRefresh) prepareInitialLoad(category)
@@ -143,9 +144,13 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
     private fun DiscoverUiState.copyWithCategoryContent(
         category: MovieCategory,
         page: MoviePage,
-    ): DiscoverUiState = copy(
-        categories = categories + (category to CategoryUiState.Content(page.movies)),
-    )
+    ): DiscoverUiState {
+        val content = CategoryUiState.Content(
+            movies = page.movies,
+            hasNextPage = page.hasNextPage,
+        )
+        return copy(categories = categories + (category to content))
+    }
 
     private fun DiscoverUiState.copyAfterLoadFailure(
         category: MovieCategory,

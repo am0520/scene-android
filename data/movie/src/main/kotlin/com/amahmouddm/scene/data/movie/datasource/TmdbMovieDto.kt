@@ -7,7 +7,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data class TmdbMoviesResponse(val results: List<TmdbMovieDto>)
+internal data class TmdbMoviesResponse(
+    val results: List<TmdbMovieDto>,
+    @SerialName("page") val pageNumber: Int? = null,
+    @SerialName("total_pages") val totalPages: Int? = null,
+)
 
 @Serializable
 internal data class TmdbMovieDto(
