@@ -56,7 +56,7 @@ internal class CategoryViewModel @AssistedInject constructor(
                 }
             }
 
-            is CategoryAction.DismissRefreshError -> mutableUiState.update {
+            is CategoryAction.DismissRefreshError -> updateUiState {
                 it.copy(hasRefreshFailed = false)
             }
 
@@ -66,14 +66,15 @@ internal class CategoryViewModel @AssistedInject constructor(
 
     private fun loadFirstPage(isRefresh: Boolean = false) {
         val state = mutableUiState.value
-        // Do not interrupt an active refresh.
+
+        // A running refresh load is not overridden by a new load.
         if (state.isRefreshing) return
 
-        // Cancel pending loading before starting a new first-page request.
+        // A running non-refresh load is overridden by a new first-page load.
         loadJob?.cancel()
 
         if (isRefresh) {
-            prepareRefresh(state)
+            prepareRefresh()
         } else {
             prepareInitialLoad()
         }
@@ -81,29 +82,31 @@ internal class CategoryViewModel @AssistedInject constructor(
         loadJob = launchFirstPageLoad(isRefresh)
     }
 
-    private fun prepareRefresh(state: CategoryUiState) {
-        val content = state.content
-        // Reset canceled pagination status and keep existing content.
-        val retainedContent = if (
-            content is CategoryContent.Success &&
-            content.pagination == MovieGridPagination.LOADING
-        ) {
-            content.copy(pagination = MovieGridPagination.IDLE)
-        } else {
-            content
-        }
+    private fun prepareRefresh() {
+        updateUiState { state ->
+            val content = state.content
+            // Reset canceled pagination status and keep existing content.
+            val retainedContent = if (
+                content is CategoryContent.Success &&
+                content.pagination == MovieGridPagination.LOADING
+            ) {
+                content.copy(pagination = MovieGridPagination.IDLE)
+            } else {
+                content
+            }
 
-        mutableUiState.value = state.copy(
-            content = retainedContent,
-            isRefreshing = true,
-            hasRefreshFailed = false,
-        )
+            state.copy(
+                content = retainedContent,
+                isRefreshing = true,
+                hasRefreshFailed = false,
+            )
+        }
     }
 
     private fun prepareInitialLoad() {
         // Start a fresh initial load.
         nextPageNumber = null
-        mutableUiState.value = CategoryUiState()
+        setUiState(CategoryUiState())
     }
 
     private fun launchFirstPageLoad(isRefresh: Boolean): Job = viewModelScope.launch {
@@ -124,29 +127,35 @@ internal class CategoryViewModel @AssistedInject constructor(
         val movies = page.movies.distinctBy(Movie::id)
         nextPageNumber = nextPageNumberAfter(FIRST_PAGE_NUMBER, page, movies)
 
-        mutableUiState.value = CategoryUiState(
-            content = if (movies.isEmpty()) {
-                CategoryContent.Empty
-            } else {
-                CategoryContent.Success(
-                    movies = movies,
-                    canLoadMore = nextPageNumber != null,
-                )
-            },
+        setUiState(
+            CategoryUiState(
+                content = if (movies.isEmpty()) {
+                    CategoryContent.Empty
+                } else {
+                    CategoryContent.Success(
+                        movies = movies,
+                        canLoadMore = nextPageNumber != null,
+                    )
+                },
+            ),
         )
     }
 
     private fun applyFirstPageFailure(error: MovieLoadError, isRefresh: Boolean) {
         val state = mutableUiState.value
         if (isRefresh && state.content is CategoryContent.Success) {
-            mutableUiState.value = state.copy(
-                isRefreshing = false,
-                hasRefreshFailed = true,
-            )
+            updateUiState {
+                it.copy(
+                    isRefreshing = false,
+                    hasRefreshFailed = true,
+                )
+            }
         } else {
             nextPageNumber = null
-            mutableUiState.value = CategoryUiState(
-                content = CategoryContent.Error(isOffline = error == MovieLoadError.OFFLINE),
+            setUiState(
+                CategoryUiState(
+                    content = CategoryContent.Error(isOffline = error == MovieLoadError.OFFLINE),
+                ),
             )
         }
     }
@@ -158,9 +167,9 @@ internal class CategoryViewModel @AssistedInject constructor(
         val expected = if (isRetry) MovieGridPagination.ERROR else MovieGridPagination.IDLE
         if (state.isRefreshing || content.pagination != expected) return
 
-        mutableUiState.value = state.copy(
-            content = content.copy(pagination = MovieGridPagination.LOADING),
-        )
+        updateUiState {
+            it.copy(content = content.copy(pagination = MovieGridPagination.LOADING))
+        }
 
         loadJob = viewModelScope.launch {
             val outcome = repository.getMoviePage(category = category, pageNumber = pageNumber)
@@ -168,7 +177,7 @@ internal class CategoryViewModel @AssistedInject constructor(
 
             when (outcome) {
                 is Outcome.Success -> appendPage(pageNumber, outcome.data)
-                is Outcome.Failure -> mutableUiState.update {
+                is Outcome.Failure -> updateUiState {
                     it.copy(content = content.copy(pagination = MovieGridPagination.ERROR))
                 }
             }
@@ -181,7 +190,7 @@ internal class CategoryViewModel @AssistedInject constructor(
         val newMovies = page.movies.filter { seen.add(it.id) }
         nextPageNumber = nextPageNumberAfter(pageNumber, page, newMovies)
 
-        mutableUiState.update {
+        updateUiState {
             it.copy(
                 content = content.copy(
                     movies = content.movies + newMovies,
@@ -205,6 +214,14 @@ internal class CategoryViewModel @AssistedInject constructor(
         pageNumber + 1
     } else {
         null
+    }
+
+    private fun setUiState(newState: CategoryUiState) {
+        mutableUiState.value = newState
+    }
+
+    private fun updateUiState(transform: (CategoryUiState) -> CategoryUiState) {
+        mutableUiState.update(transform)
     }
 
     @AssistedFactory
