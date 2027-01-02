@@ -69,7 +69,7 @@ internal fun SApp(
     AppTheme {
         SAppScaffold(
             selectedRoute = navigationState.topLevelRoute,
-            showNavigation = navigationState.currentRoute == navigationState.topLevelRoute,
+            shouldShowNavigation = navigationState.currentRoute == navigationState.topLevelRoute,
             onNavigate = navigator::navigate,
             modifier = modifier,
         ) {
@@ -85,21 +85,21 @@ internal fun SApp(
 @Composable
 internal fun SAppScaffold(
     selectedRoute: NavKey,
-    showNavigation: Boolean,
+    shouldShowNavigation: Boolean,
     onNavigate: (route: NavKey) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val scaffoldState = rememberNavigationSuiteScaffoldState(
-        initialValue = if (showNavigation) {
+        initialValue = if (shouldShowNavigation) {
             NavigationSuiteScaffoldValue.Visible
         } else {
             NavigationSuiteScaffoldValue.Hidden
         },
     )
 
-    LaunchedEffect(showNavigation) {
-        if (showNavigation) {
+    LaunchedEffect(shouldShowNavigation) {
+        if (shouldShowNavigation) {
             scaffoldState.show()
         } else {
             scaffoldState.hide()

@@ -25,7 +25,7 @@ class MovieItemTest {
     @Test
     fun `a missing poster leaves the movie selectable`() {
         // Arrange
-        var selected = false
+        var wasSelected = false
         val movie = Movie(
             id = 1,
             title = "Night Train",
@@ -34,7 +34,7 @@ class MovieItemTest {
             AppTheme {
                 MovieItem(
                     movie = movie,
-                    onClick = { selected = true },
+                    onClick = { wasSelected = true },
                     modifier = Modifier
                         .width(dimensionResource(R.dimen.core_ui_movie_width))
                         .testTag("movie"),
@@ -47,7 +47,7 @@ class MovieItemTest {
 
         // Assert
         composeTestRule.onNodeWithText("Night Train").assertIsDisplayed()
-        assertTrue(selected)
+        assertTrue(wasSelected)
     }
 
     @Test

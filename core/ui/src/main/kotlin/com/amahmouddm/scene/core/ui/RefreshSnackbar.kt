@@ -24,13 +24,13 @@ fun rememberRefreshSnackbarHostState(
     val currentOnRetry by rememberUpdatedState(onRetry)
     val currentOnDismiss by rememberUpdatedState(onDismiss)
     val message = stringResource(R.string.core_ui_refresh_error)
-    val retry = stringResource(R.string.core_ui_retry)
+    val retryLabel = stringResource(R.string.core_ui_retry)
 
-    LaunchedEffect(isRefreshing, failureKey, message, retry) {
+    LaunchedEffect(isRefreshing, failureKey, message, retryLabel) {
         if (!isRefreshing && failureKey != null) {
             val result = snackbarHostState.showSnackbar(
                 message = message,
-                actionLabel = retry,
+                actionLabel = retryLabel,
                 duration = SnackbarDuration.Long,
             )
             if (result == SnackbarResult.ActionPerformed) {

@@ -273,7 +273,7 @@ class CategoryViewModelTest {
 
         // Assert
         assertEquals(listOf(1), viewModel.movieIds())
-        assertTrue(viewModel.uiState.value.refreshFailed)
+        assertTrue(viewModel.uiState.value.hasRefreshFailed)
         assertFalse(viewModel.uiState.value.isRefreshing)
 
         // Act
@@ -285,7 +285,7 @@ class CategoryViewModelTest {
         // Assert
         assertEquals(Request(TOP_RATED, 1, true), repository.requests.last())
         assertEquals(listOf(3), viewModel.movieIds())
-        assertFalse(viewModel.uiState.value.refreshFailed)
+        assertFalse(viewModel.uiState.value.hasRefreshFailed)
     }
 
     @Test
@@ -305,7 +305,7 @@ class CategoryViewModelTest {
         viewModel.onAction(CategoryAction.DismissRefreshError)
 
         // Assert
-        assertFalse(viewModel.uiState.value.refreshFailed)
+        assertFalse(viewModel.uiState.value.hasRefreshFailed)
         assertEquals(listOf(1), viewModel.movieIds())
     }
 

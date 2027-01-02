@@ -63,7 +63,7 @@ class NavigationComponentTest {
         setContent()
 
         // Assert
-        assertBar(compact = true)
+        assertBar(isCompact = true)
     }
 
     @Test
@@ -73,7 +73,7 @@ class NavigationComponentTest {
         setContent()
 
         // Assert
-        assertBar(compact = false)
+        assertBar(isCompact = false)
     }
 
     @Test
@@ -87,7 +87,7 @@ class NavigationComponentTest {
         setHorizontalFold(State.HALF_OPENED)
 
         // Assert
-        assertBar(compact = false)
+        assertBar(isCompact = false)
     }
 
     @Test
@@ -96,7 +96,7 @@ class NavigationComponentTest {
         // Arrange
         setContent()
         setHorizontalFold(State.HALF_OPENED)
-        assertBar(compact = false)
+        assertBar(isCompact = false)
         composeTestRule.onNode(favourites).performClick().assertIsSelected()
 
         // Act
@@ -124,7 +124,7 @@ class NavigationComponentTest {
                 var selectedRoute by remember { mutableStateOf<NavKey>(initialRoute) }
                 SAppScaffold(
                     selectedRoute = selectedRoute,
-                    showNavigation = true,
+                    shouldShowNavigation = true,
                     onNavigate = { selectedRoute = it },
                 ) {
                     if (selectedRoute == FavouritesNavKey) {
@@ -167,7 +167,7 @@ class NavigationComponentTest {
             .fetchSemanticsNode()
             .boundsInRoot
 
-    private fun assertBar(compact: Boolean) {
+    private fun assertBar(isCompact: Boolean) {
         val first = itemBounds(discover)
         val second = itemBounds(favourites)
         val window = composeTestRule.onRoot().fetchSemanticsNode().boundsInRoot
@@ -179,7 +179,7 @@ class NavigationComponentTest {
             hasText("Favourites") and hasAnyAncestor(isSelectable()),
             useUnmergedTree = true,
         ).fetchSemanticsNode().boundsInRoot
-        if (compact) {
+        if (isCompact) {
             assertTrue(
                 "Expected the label centred below the icon",
                 label.center.y > second.center.y && second.center.x in label.left..label.right,

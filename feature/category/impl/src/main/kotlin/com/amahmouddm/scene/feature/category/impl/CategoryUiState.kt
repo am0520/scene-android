@@ -6,7 +6,7 @@ import com.amahmouddm.scene.core.ui.MovieGridPagination
 internal data class CategoryUiState(
     val content: CategoryContent = CategoryContent.Loading,
     val isRefreshing: Boolean = false,
-    val refreshFailed: Boolean = false,
+    val hasRefreshFailed: Boolean = false,
 )
 
 internal sealed interface CategoryContent {

@@ -39,7 +39,7 @@ internal fun CategoryRouteContent(
         state = state,
         onAction = { action ->
             when (action) {
-                CategoryAction.Back -> onBack()
+                is CategoryAction.Back -> onBack()
                 is CategoryAction.OpenMovie -> onMovieClick(action.id)
                 else -> viewModel.onAction(action)
             }

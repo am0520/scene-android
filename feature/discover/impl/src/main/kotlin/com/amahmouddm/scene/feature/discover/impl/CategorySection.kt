@@ -52,7 +52,7 @@ internal fun CategorySection(
         .padding(start = margin, end = margin - actionEdgeAdjustment)
 
     when (state) {
-        CategoryUiState.Loading -> LoadingSection(
+        is CategoryUiState.Loading -> LoadingSection(
             title = title,
             horizontalPadding = margin,
             modifier = modifier,

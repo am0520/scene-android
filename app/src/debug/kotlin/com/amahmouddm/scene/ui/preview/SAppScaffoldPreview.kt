@@ -23,7 +23,7 @@ private fun SAppScaffoldPreview() {
     AppTheme {
         SAppScaffold(
             selectedRoute = DiscoverNavKey,
-            showNavigation = true,
+            shouldShowNavigation = true,
             onNavigate = {},
         ) {
             Box(

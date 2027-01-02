@@ -47,7 +47,7 @@ internal fun CategoryScreen(
     val gridState = rememberLazyGridState()
     val snackbarHostState = rememberRefreshSnackbarHostState(
         isRefreshing = state.isRefreshing,
-        failureKey = if (state.refreshFailed) Unit else null,
+        failureKey = if (state.hasRefreshFailed) Unit else null,
         onRetry = { onAction(CategoryAction.RetryRefresh) },
         onDismiss = { onAction(CategoryAction.DismissRefreshError) },
     )
@@ -79,7 +79,7 @@ internal fun CategoryScreen(
             )
         },
     ) { padding ->
-        val refresh = stringResource(UiR.string.core_ui_refresh)
+        val refreshLabel = stringResource(UiR.string.core_ui_refresh)
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
             onRefresh = { onAction(CategoryAction.Refresh) },
@@ -89,7 +89,7 @@ internal fun CategoryScreen(
                 .consumeWindowInsets(padding)
                 .semantics {
                     customActions = listOf(
-                        CustomAccessibilityAction(label = refresh) {
+                        CustomAccessibilityAction(label = refreshLabel) {
                             onAction(CategoryAction.Refresh)
                             true
                         },
@@ -114,7 +114,7 @@ private fun CategoryScreenContent(
     onAction: (action: CategoryAction) -> Unit,
 ) {
     when (content) {
-        CategoryContent.Loading -> MovieGridLoading(
+        is CategoryContent.Loading -> MovieGridLoading(
             description = stringResource(UiR.string.core_ui_loading, title),
         )
 
@@ -126,7 +126,7 @@ private fun CategoryScreenContent(
             onRetryPage = { onAction(CategoryAction.RetryNextPage) },
         )
 
-        CategoryContent.Empty -> MovieListMessage(
+        is CategoryContent.Empty -> MovieListMessage(
             text = stringResource(R.string.feature_category_impl_empty),
             action = stringResource(UiR.string.core_ui_refresh),
             onClick = { onAction(CategoryAction.Refresh) },

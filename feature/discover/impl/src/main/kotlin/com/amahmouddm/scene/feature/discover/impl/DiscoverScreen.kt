@@ -66,7 +66,7 @@ internal fun DiscoverScreen(
             )
         },
     ) { padding ->
-        val refresh = stringResource(UiR.string.core_ui_refresh)
+        val refreshLabel = stringResource(UiR.string.core_ui_refresh)
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
             onRefresh = { onAction(DiscoverAction.Refresh) },
@@ -76,7 +76,7 @@ internal fun DiscoverScreen(
                 .consumeWindowInsets(padding)
                 .semantics {
                     customActions = listOf(
-                        CustomAccessibilityAction(label = refresh) {
+                        CustomAccessibilityAction(label = refreshLabel) {
                             onAction(DiscoverAction.Refresh)
                             true
                         },

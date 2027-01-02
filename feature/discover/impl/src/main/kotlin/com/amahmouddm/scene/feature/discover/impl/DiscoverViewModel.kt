@@ -34,20 +34,23 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
 
     fun onAction(action: DiscoverAction) {
         when (action) {
-            DiscoverAction.Refresh -> loadCategories(MovieCategory.entries, refreshing = true)
-            DiscoverAction.RetryAll -> loadCategories(MovieCategory.entries)
+            is DiscoverAction.Refresh -> loadCategories(
+                categories = MovieCategory.entries,
+                isRefresh = true,
+            )
+            is DiscoverAction.RetryAll -> loadCategories(MovieCategory.entries)
             is DiscoverAction.Retry -> loadCategories(listOf(action.category))
 
-            DiscoverAction.RetryRefresh -> loadCategories(
-                mutableUiState.value.failedRefreshCategories,
-                refreshing = true,
+            is DiscoverAction.RetryRefresh -> loadCategories(
+                categories = mutableUiState.value.failedRefreshCategories,
+                isRefresh = true,
             )
 
-            DiscoverAction.DismissRefreshError -> mutableUiState.update {
+            is DiscoverAction.DismissRefreshError -> mutableUiState.update {
                 it.copy(failedRefreshCategories = emptySet())
             }
 
-            DiscoverAction.About, is DiscoverAction.SeeAll, is DiscoverAction.OpenMovie -> Unit
+            is DiscoverAction.About, is DiscoverAction.SeeAll, is DiscoverAction.OpenMovie -> Unit
         }
     }
 
@@ -56,7 +59,7 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
             viewModelScope.launch {
                 repository.observeFirstPage(category).filterNotNull().collect { page ->
                     mutableUiState.update { state ->
-                        state.withPage(category, page)
+                        state.copyWithCategoryContent(category, page)
                     }
                 }
             }
@@ -65,19 +68,19 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
 
     private fun loadCategories(
         categories: Collection<MovieCategory>,
-        refreshing: Boolean = false,
+        isRefresh: Boolean = false,
     ) {
         if (categories.isEmpty() || mutableUiState.value.isRefreshing) return
 
-        if (refreshing) {
+        if (isRefresh) {
             mutableUiState.update {
                 it.copy(isRefreshing = true, failedRefreshCategories = emptySet())
             }
         }
 
-        val jobs = categories.map { category -> loadCategory(category, refreshing) }
+        val jobs = categories.map { category -> loadCategory(category, isRefresh) }
 
-        if (refreshing) {
+        if (isRefresh) {
             viewModelScope.launch {
                 jobs.joinAll()
                 mutableUiState.update { it.copy(isRefreshing = false) }
@@ -85,10 +88,10 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
         }
     }
 
-    private fun loadCategory(category: MovieCategory, refreshing: Boolean): Job {
+    private fun loadCategory(category: MovieCategory, isRefresh: Boolean): Job {
         categoryJobs[category]?.cancel()
 
-        if (!refreshing) {
+        if (!isRefresh) {
             mutableUiState.update {
                 it.copy(
                     categories = it.categories + (category to CategoryUiState.Loading),
@@ -98,35 +101,40 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
         }
 
         return viewModelScope.launch {
-            val outcome = repository.getMoviePage(category = category, isRefresh = refreshing)
+            val outcome = repository.getMoviePage(category = category, isRefresh = isRefresh)
             currentCoroutineContext().ensureActive()
 
             mutableUiState.update { state ->
                 when (outcome) {
-                    is Outcome.Success -> state.withPage(
+                    is Outcome.Success -> state.copyWithCategoryContent(
                         category = category,
                         page = repository.observeFirstPage(category).value ?: outcome.data,
                     )
 
-                    is Outcome.Failure -> state.onLoadFailure(category, outcome.error, refreshing)
+                    is Outcome.Failure -> state.copyAfterLoadFailure(
+                        category = category,
+                        error = outcome.error,
+                        isRefresh = isRefresh,
+                    )
                 }
             }
         }.also { categoryJobs[category] = it }
     }
 
-    private fun DiscoverUiState.withPage(
+    private fun DiscoverUiState.copyWithCategoryContent(
         category: MovieCategory,
         page: MoviePage,
     ): DiscoverUiState = copy(
         categories = categories + (category to CategoryUiState.Content(page.movies)),
     )
 
-    private fun DiscoverUiState.onLoadFailure(
+    private fun DiscoverUiState.copyAfterLoadFailure(
         category: MovieCategory,
         error: MovieLoadError,
-        refreshing: Boolean,
+        isRefresh: Boolean,
     ): DiscoverUiState {
-        val updatedCategories = if (refreshing && this[category] is CategoryUiState.Content) {
+        val updatedCategories = if (isRefresh && this[category] is CategoryUiState.Content) {
+            // Keep existing content visible when refresh fails.
             categories
         } else {
             categories + (category to CategoryUiState.Error(error == MovieLoadError.OFFLINE))
@@ -134,7 +142,7 @@ internal class DiscoverViewModel @Inject constructor(private val repository: Mov
 
         return copy(
             categories = updatedCategories,
-            failedRefreshCategories = if (refreshing) {
+            failedRefreshCategories = if (isRefresh) {
                 failedRefreshCategories + category
             } else {
                 failedRefreshCategories

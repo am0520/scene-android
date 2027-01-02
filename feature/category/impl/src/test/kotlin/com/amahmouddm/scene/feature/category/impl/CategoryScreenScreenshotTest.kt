@@ -141,7 +141,7 @@ class CategoryScreenScreenshotTest {
         composeTestRule.mainClock.autoAdvance = false
         showScreen(
             content = CategoryContent.Success(movies),
-            refreshFailed = true,
+            hasRefreshFailed = true,
         )
 
         // Act
@@ -156,13 +156,13 @@ class CategoryScreenScreenshotTest {
 
     private fun showScreen(
         content: CategoryContent,
-        refreshFailed: Boolean = false,
+        hasRefreshFailed: Boolean = false,
     ) {
         composeTestRule.setContent {
             AppTheme {
                 CategoryScreen(
                     category = category,
-                    state = CategoryUiState(content = content, refreshFailed = refreshFailed),
+                    state = CategoryUiState(content = content, hasRefreshFailed = hasRefreshFailed),
                     onAction = {},
                 )
             }

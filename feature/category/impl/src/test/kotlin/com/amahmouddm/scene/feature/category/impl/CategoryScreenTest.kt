@@ -152,7 +152,7 @@ class CategoryScreenTest {
         }
 
         // Act
-        composeTestRule.runOnIdle { state.value = state.value.copy(refreshFailed = true) }
+        composeTestRule.runOnIdle { state.value = state.value.copy(hasRefreshFailed = true) }
 
         // Assert
         composeTestRule.onNodeWithText(checkNotNull(movies.first().title)).assertIsDisplayed()

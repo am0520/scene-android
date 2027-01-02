@@ -40,7 +40,7 @@ internal fun DiscoverRouteContent(
 
                 is DiscoverAction.SeeAll -> onCategoryClick(action.category)
 
-                DiscoverAction.About -> Toast.makeText(
+                is DiscoverAction.About -> Toast.makeText(
                     context,
                     R.string.feature_discover_impl_sample_notice,
                     Toast.LENGTH_SHORT,

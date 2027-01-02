@@ -41,26 +41,26 @@ internal class CategoryViewModel @AssistedInject constructor(
 
     fun onAction(action: CategoryAction) {
         when (action) {
-            CategoryAction.Refresh -> loadFirstPage(isRefresh = true)
-            CategoryAction.RetryInitialLoad -> {
+            is CategoryAction.Refresh -> loadFirstPage(isRefresh = true)
+            is CategoryAction.RetryInitialLoad -> {
                 if (mutableUiState.value.content is CategoryContent.Error) {
                     loadFirstPage()
                 }
             }
 
-            CategoryAction.LoadNextPage -> loadNextPage()
-            CategoryAction.RetryNextPage -> loadNextPage(isRetry = true)
-            CategoryAction.RetryRefresh -> {
-                if (mutableUiState.value.refreshFailed) {
+            is CategoryAction.LoadNextPage -> loadNextPage()
+            is CategoryAction.RetryNextPage -> loadNextPage(isRetry = true)
+            is CategoryAction.RetryRefresh -> {
+                if (mutableUiState.value.hasRefreshFailed) {
                     loadFirstPage(isRefresh = true)
                 }
             }
 
-            CategoryAction.DismissRefreshError -> mutableUiState.update {
-                it.copy(refreshFailed = false)
+            is CategoryAction.DismissRefreshError -> mutableUiState.update {
+                it.copy(hasRefreshFailed = false)
             }
 
-            CategoryAction.Back, is CategoryAction.OpenMovie -> Unit
+            is CategoryAction.Back, is CategoryAction.OpenMovie -> Unit
         }
     }
 
@@ -85,7 +85,7 @@ internal class CategoryViewModel @AssistedInject constructor(
             mutableUiState.value = state.copy(
                 content = retainedContent,
                 isRefreshing = true,
-                refreshFailed = false,
+                hasRefreshFailed = false,
             )
         } else {
             // Start a fresh initial load.
@@ -129,7 +129,7 @@ internal class CategoryViewModel @AssistedInject constructor(
         if (isRefresh && state.content is CategoryContent.Success) {
             mutableUiState.value = state.copy(
                 isRefreshing = false,
-                refreshFailed = true,
+                hasRefreshFailed = true,
             )
         } else {
             nextPageNumber = null
